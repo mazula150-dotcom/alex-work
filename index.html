@@ -112,6 +112,74 @@ a { color: var(--accent); }
   padding: 26px 24px 90px;
 }
 
+/* ---------- sidebar / sections ---------- */
+.app-header .inner { max-width: none; }
+.menu-btn { flex: none; }
+.app-body {
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(100vh - 67px);
+}
+.app-body .app-main {
+  max-width: none;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px 90px;
+}
+.app-sidebar {
+  width: 236px;
+  flex: 0 0 236px;
+  position: sticky;
+  top: 67px;
+  height: calc(100vh - 67px);
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  z-index: 30;
+  backdrop-filter: blur(10px);
+  transition: width .18s ease, flex-basis .18s ease;
+}
+.sidebar-inner { min-height: 100%; padding: 16px 12px 14px; display: flex; flex-direction: column; }
+.sidebar-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px 12px; font-size: 10.5px; font-weight: 750;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.sidebar-head .icon-btn { width: 30px; height: 30px; }
+.side-nav { display: flex; flex-direction: column; gap: 4px; }
+.side-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  border: 0; background: transparent; border-radius: 10px;
+  padding: 10px 12px; font-size: 13.5px; color: var(--ink-2); text-align: left;
+}
+.side-item .ico { color: var(--muted); flex: none; }
+.side-item:hover { background: #f4f7ff; }
+.side-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.side-item.active .ico { color: var(--accent); }
+.sidebar-foot { margin-top: auto; padding: 12px 4px 0; border-top: 1px solid var(--line-2); }
+.side-link {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  border: 0; background: transparent; color: var(--muted);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; text-align: left;
+}
+.side-link:hover { background: #f4f7ff; color: var(--ink); }
+.sidebar-backdrop { display: none; }
+body.sidebar-collapsed .app-sidebar {
+  width: 0; flex-basis: 0; border-right: 0; overflow: hidden;
+}
+body.sidebar-collapsed .sidebar-inner { display: none; }
+
+.sections-list { display: flex; flex-direction: column; gap: 8px; }
+.section-row {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; font-size: 13px; cursor: pointer;
+}
+.section-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.section-row .ico { color: var(--muted); }
+
+
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex;
@@ -332,6 +400,13 @@ a { color: var(--accent); }
 .status.out { color: var(--muted); }
 .catalog-table { min-width: 780px; }
 .catalog-table .actions-col { width: 190px; }
+.products-table { min-width: 760px; }
+.products-table .actions-col { width: 120px; }
+.product-total {
+  margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: #f8fafc; font-size: 12.5px; color: var(--muted);
+}
+.product-total b { color: var(--text); }
 .catalog-actions { display: flex; gap: 4px; justify-content: flex-end; align-items: center; }
 .catalog-actions .btn { padding: 6px 10px; font-size: 12px; }
 .catalog-preview { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
@@ -493,6 +568,14 @@ a { color: var(--accent); }
   transition: background .12s;
 }
 .pick:last-child { border-bottom: 0; }
+.product-entry { border-bottom: 1px solid var(--line-2); }
+.product-entry .pick { border-bottom: 0; }
+.pick-extra { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px 42px; }
+.pick-extra input {
+  flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 9px; font-size: 12px; background: #fff;
+}
+.pick-extra .link { white-space: nowrap; }
 .pick:hover { background: #f8faff; }
 .pick.sel { background: #f2f6ff; }
 .pick input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
@@ -553,7 +636,7 @@ a { color: var(--accent); }
 .doc-org > div { color: #55607a; font-size: 10.8px; margin-top: 2px; }
 .doc-hint { color: #9aa3b5 !important; font-style: italic; }
 .doc-meta { text-align: right; flex: none; }
-.doc-kind { font-size: 21px; font-weight: 800; letter-spacing: .14em; color: #1f2a44; line-height: 1.1; }
+.doc-kind { font-size: 17px; font-weight: 800; letter-spacing: .04em; color: #1f2a44; line-height: 1.15; }
 .doc-num { color: #55607a; font-size: 11.5px; margin-top: 4px; white-space: nowrap; }
 .doc-parties { display: grid; gap: 4px; margin: 12px 0 14px; font-size: 11.4px; }
 .doc-parties span { color: #7b8499; }
@@ -570,19 +653,25 @@ a { color: var(--accent); }
   line-height: 1.2;
 }
 .doc-table td { border: 1px solid #d8dfea; padding: 6px 5px; vertical-align: top; word-break: break-word; }
-.doc-table th:nth-child(1), .doc-table td:nth-child(1) { width: 5%; }
-.doc-table th:nth-child(2), .doc-table td:nth-child(2) { width: 31%; }
+.doc-table th:nth-child(1), .doc-table td:nth-child(1) { width: 6%; }
+.doc-table th:nth-child(2), .doc-table td:nth-child(2) { width: 42%; }
 .doc-table th:nth-child(3), .doc-table td:nth-child(3) { width: 8%; }
-.doc-table th:nth-child(4), .doc-table td:nth-child(4) { width: 9%; }
-.doc-table th:nth-child(5), .doc-table td:nth-child(5) { width: 12.5%; }
-.doc-table th:nth-child(6), .doc-table td:nth-child(6) { width: 12.5%; }
-.doc-table th:nth-child(7), .doc-table td:nth-child(7) { width: 11%; }
-.doc-table th:nth-child(8), .doc-table td:nth-child(8) { width: 11%; }
+.doc-table th:nth-child(4), .doc-table td:nth-child(4) { width: 10%; }
+.doc-table th:nth-child(5), .doc-table td:nth-child(5) { width: 16%; }
+.doc-table th:nth-child(6), .doc-table td:nth-child(6) { width: 18%; }
+.doc-table tr.doc-group td { background: #eef3fb; font-weight: 700; }
+.doc-table tr.doc-sub td { background: #fbfcff; }
+.doc-table tr.doc-sub td:nth-child(2) { padding-left: 14px; }
+.doc-sub-mark { color: #98a2b3; margin-right: 4px; }
+.doc-bank, .doc-addr { font-size: 10.8px; color: #55607a; }
+.doc-parties > div { line-height: 1.4; }
 .doc-table .r { text-align: right; font-variant-numeric: tabular-nums; }
 .doc-table .c { text-align: center; }
 .doc-sku { display: block; font-size: 9px; color: #8b94a8; }
 .doc-empty-cell { text-align: center; color: #9aa3b5; padding: 26px 8px !important; font-size: 11px; }
 .doc-summary { width: min(330px, 100%); margin: 12px 0 0 auto; }
+.doc-in-words { margin-top: 10px; font-size: 10.8px; color: #55607a; line-height: 1.4; }
+.doc-in-words b { color: #1f2a44; }
 .doc-sum-row {
   display: flex;
   justify-content: space-between;
@@ -777,11 +866,31 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 900px) {
   .app-header .inner { flex-wrap: wrap; gap: 10px 16px; padding: 10px 16px; }
   .brand { min-width: 0; }
-  .tabs { order: 3; width: 100%; overflow-x: auto; }
-  .tab { flex: 1; text-align: center; }
+  .app-body { display: block; min-height: 0; }
+  .app-sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 270px; height: 100vh; flex-basis: auto;
+    transform: translateX(-100%);
+    transition: transform .2s ease;
+    border-right: 1px solid var(--line);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, .2);
+    z-index: 60;
+  }
+  body.sidebar-open .app-sidebar { transform: none; }
+  body.sidebar-collapsed .app-sidebar {
+    width: 270px; flex-basis: auto; border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  body.sidebar-collapsed .sidebar-inner { display: flex; }
+  .sidebar-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15, 23, 42, .45); z-index: 55;
+  }
+  body.sidebar-open .sidebar-backdrop { display: block; }
+  body.sidebar-open { overflow: hidden; }
   .sync-btn { width: 36px; height: 36px; padding: 0; }
   .sync-btn .sync-label { display: none; }
-  .app-main { padding: 18px 16px 70px; }
+  .app-body .app-main { padding: 18px 16px 70px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .search { min-width: 0; width: 100%; }
   .card-head { align-items: stretch; }
@@ -816,6 +925,10 @@ body.modal-open { overflow: hidden; }
   .catalog-table { min-width: 0; }
   .catalog-table th:nth-child(2), .catalog-table td:nth-child(2) { display: none; }
   .catalog-table .actions-col { width: 170px; }
+  .products-table { min-width: 0; }
+  .products-table th:nth-child(2), .products-table td:nth-child(2),
+  .products-table th:nth-child(4), .products-table td:nth-child(4) { display: none; }
+  .products-table .actions-col { width: 120px; }
   .catalog-actions .btn { padding: 6px 8px; font-size: 11.5px; }
   .catalog-actions .icon-btn { width: 30px; height: 30px; }
   .tabs { gap: 2px; padding: 3px; }
@@ -834,6 +947,7 @@ body.modal-open { overflow: hidden; }
 <body>
 <header class="app-header">
   <div class="inner">
+    <button class="icon-btn menu-btn" id="btn-menu" type="button" title="Разделы" aria-label="Разделы" aria-expanded="true"></button>
     <div class="brand">
       <div class="logo">Н</div>
       <div>
@@ -841,12 +955,6 @@ body.modal-open { overflow: hidden; }
         <p>База товаров, остатки и счета</p>
       </div>
     </div>
-    <nav class="tabs" id="tabs" aria-label="Разделы">
-      <button class="tab" data-tab="items" type="button">Номенклатура</button>
-      <button class="tab" data-tab="catalog" type="button">Каталог</button>
-      <button class="tab" data-tab="stock" type="button">Остатки</button>
-      <button class="tab" data-tab="invoices" type="button">Счета</button>
-    </nav>
     <div class="header-actions">
       <button class="btn small sync-btn" id="btn-sync" type="button" title="Синхронизировать с Яндекс Диском"></button>
       <button class="icon-btn" id="btn-cloud" type="button" title="Облако" aria-label="Облако"></button>
@@ -855,23 +963,22 @@ body.modal-open { overflow: hidden; }
   </div>
 </header>
 
-<main class="app-main" id="view"></main>
-
-<datalist id="units">
-  <option>шт</option>
-  <option>кг</option>
-  <option>г</option>
-  <option>л</option>
-  <option>м</option>
-  <option>метр</option>
-  <option>м²</option>
-  <option>м³</option>
-  <option>упак</option>
-  <option>компл</option>
-  <option>рул</option>
-  <option>лист</option>
-  <option>услуга</option>
-</datalist>
+<div class="app-body">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="Разделы">
+    <div class="sidebar-inner">
+      <div class="sidebar-head">
+        <span>Разделы</span>
+        <button class="icon-btn" id="btn-sidebar-close" type="button" title="Свернуть меню" aria-label="Свернуть меню"></button>
+      </div>
+      <nav class="side-nav" id="side-nav"></nav>
+      <div class="sidebar-foot">
+        <button class="side-link" id="btn-sections" type="button"></button>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <main class="app-main" id="view"></main>
+</div>
 
 <div id="print-root"></div>
 <div id="toast-root"></div>
@@ -1218,6 +1325,14 @@ function downloadXlsx(bytes, filename) {
   const STORAGE_KEY = 'nomenklatura.v1';
   const APP_VERSION = 1;
   const LOW_STOCK = 8;
+  const UNITS = ['шт', 'кг', 'г', 'л', 'метр', 'м²', 'м³', 'упак', 'компл', 'рул', 'лист', 'услуга'];
+  const TABS = [
+    { id: 'items', label: 'Номенклатура', icon: 'box' },
+    { id: 'catalog', label: 'Каталог', icon: 'file' },
+    { id: 'stock', label: 'Остатки', icon: 'layers' },
+    { id: 'products', label: 'Изделия', icon: 'package' },
+    { id: 'invoices', label: 'Счета', icon: 'receipt' },
+  ];
 
   const CLOUD_KEY = 'nomenklatura.cloud.v1';
   const CLOUD_FILE = 'app:/db.json';
@@ -1263,6 +1378,22 @@ function downloadXlsx(bytes, filename) {
     return u === 'м' || u === 'метр' || u === 'метры' || u === 'метров' || u === 'пог м' || u === 'мп' || u === 'м п';
   }
 
+  function normalizeUnit(unit) {
+    const raw = String(unit == null ? '' : unit).trim();
+    if (!raw) return 'шт';
+    if (raw.toLowerCase() === 'м') return 'метр';
+    return raw;
+  }
+
+  function unitOptions(selected) {
+    const value = normalizeUnit(selected || 'шт');
+    const list = UNITS.slice();
+    if (list.indexOf(value) === -1) list.push(value);
+    return list.map(function (u) {
+      return '<option value="' + esc(u) + '"' + (u === value ? ' selected' : '') + '>' + esc(u) + '</option>';
+    }).join('');
+  }
+
   function roundQty(n, unit) {
     return isMeterUnit(unit) ? round2(n) : round3(n);
   }
@@ -1275,6 +1406,64 @@ function downloadXlsx(bytes, filename) {
   function money(n) { return fmtMoney(n) + ' \u20bd'; }
   function fmtQty(n, unit) { return qtyFmt.format(roundQty(toNum(n), unit)); }
   function fmtPct(n) { return pctFmt.format(toNum(n)); }
+
+  function pluralRu(n, one, few, many) {
+    const n10 = n % 10;
+    const n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+    return many;
+  }
+
+  function triadRu(n, female) {
+    const onesM = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+    const onesF = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+    const teens = ['десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+    const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+    const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+    const parts = [];
+    const h = Math.floor(n / 100);
+    const t = Math.floor((n % 100) / 10);
+    const o = n % 10;
+    if (h) parts.push(hundreds[h]);
+    if (t === 1) parts.push(teens[o]);
+    else {
+      if (t) parts.push(tens[t]);
+      if (o) parts.push((female ? onesF : onesM)[o]);
+    }
+    return parts.join(' ');
+  }
+
+  function numberRu(n, female) {
+    n = Math.floor(Math.abs(toNum(n)));
+    if (!n) return 'ноль';
+    const groups = [
+      { div: 1000000000, forms: ['миллиард', 'миллиарда', 'миллиардов'], female: false },
+      { div: 1000000, forms: ['миллион', 'миллиона', 'миллионов'], female: false },
+      { div: 1000, forms: ['тысяча', 'тысячи', 'тысяч'], female: true },
+      { div: 1, forms: null, female: false },
+    ];
+    let rest = n;
+    const out = [];
+    groups.forEach(function (g) {
+      const count = Math.floor(rest / g.div);
+      rest %= g.div;
+      if (!count) return;
+      const words = triadRu(count, g.female);
+      out.push(g.forms ? words + ' ' + pluralRu(count, g.forms[0], g.forms[1], g.forms[2]) : words);
+    });
+    return out.join(' ');
+  }
+
+  function amountInWords(amount) {
+    const value = Math.abs(toNum(amount));
+    let rub = Math.floor(value);
+    let kop = Math.round((value - rub) * 100);
+    if (kop >= 100) { rub += 1; kop = 0; }
+    const text = numberRu(rub, false) + ' ' + pluralRu(rub, 'рубль', 'рубля', 'рублей') + ' ' +
+      String(kop).padStart(2, '0') + ' ' + pluralRu(kop, 'копейка', 'копейки', 'копеек');
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
 
   function todayISO() {
     const d = new Date();
@@ -1311,10 +1500,15 @@ function downloadXlsx(bytes, filename) {
     settings: '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.6a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.6a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     trash: '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
     pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
     printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
     file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     filter: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    layers: '<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+    package: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -1341,9 +1535,11 @@ function downloadXlsx(bytes, filename) {
 
   const ui = {
     tab: 'items',
+    sidebarOpen: true,
     itemSearch: '',
     itemFilter: 'all',
     catalogSearch: '',
+    productSearch: '',
     stockSearch: '',
     onlyAvail: false,
     pickSearch: '',
@@ -1354,10 +1550,14 @@ function downloadXlsx(bytes, filename) {
   function defaultState() {
     return {
       version: APP_VERSION,
-      company: { name: '', inn: '', address: '', phone: '', director: '', accountant: '' },
-      settings: { markup: 100, nextNumber: 1 },
+      company: {
+        name: '', inn: '', kpp: '', address: '', phone: '',
+        director: '', accountant: '', bank: '', bik: '', account: '', corrAccount: '',
+      },
+      settings: { markup: 100, nextNumber: 1, vat: 0, hiddenTabs: [] },
       items: [],
       catalog: [],
+      products: [],
       invoices: [],
     };
   }
@@ -1365,33 +1565,87 @@ function downloadXlsx(bytes, filename) {
   function normalizeInvoice(raw) {
     const inv = raw && typeof raw === 'object' ? raw : {};
     const lines = (Array.isArray(inv.lines) ? inv.lines : []).map(function (l) {
-      const unit = String(l.unit || 'шт');
+      const unit = normalizeUnit(l.unit);
       const qty = roundQty(toNum(l.qty), unit);
-      const cost = round2(toNum(l.cost));
-      const sale = round2(toNum(l.sale));
+      const isGroup = !!l.isGroup;
+      const level = isGroup ? 1 : (toNum(l.level) >= 2 ? 2 : 1);
       return {
+        kind: String(l.kind || (isGroup ? 'product' : 'item')),
+        groupId: String(l.groupId || ''),
+        productId: String(l.productId || ''),
+        parentId: String(l.parentId || ''),
         itemId: String(l.itemId || ''),
+        isGroup: isGroup,
+        countable: l.countable === undefined ? !isGroup : !!l.countable,
+        level: level,
+        number: '',
         name: String(l.name || ''),
         sku: String(l.sku || ''),
         unit: unit,
         qty: qty,
-        cost: cost,
-        sale: sale,
-        sumCost: l.sumCost != null ? round2(toNum(l.sumCost)) : round2(cost * qty),
-        sumSale: l.sumSale != null ? round2(toNum(l.sumSale)) : round2(sale * qty),
+        cost: round2(toNum(l.cost)),
+        sale: round2(toNum(l.sale)),
+        sumCost: round2(l.sumCost != null ? toNum(l.sumCost) : toNum(l.cost) * qty),
+        sumSale: round2(l.sumSale != null ? toNum(l.sumSale) : toNum(l.sale) * qty),
       };
     });
+
+    let main = 0;
+    let sub = 0;
+    lines.forEach(function (l) {
+      if (l.level === 1) {
+        main++;
+        sub = 0;
+        l.number = String(main);
+      } else {
+        sub++;
+        l.number = main + '.' + sub;
+      }
+    });
+
+    const countable = lines.filter(function (l) { return l.countable; });
+    const totalCost = round2(countable.reduce(function (s, l) { return s + l.sumCost; }, 0));
+    const totalSale = round2(countable.reduce(function (s, l) { return s + l.sumSale; }, 0));
+    const vat = Math.max(0, toNum(inv.vat));
+    const vatAmount = vat > 0 ? round2(totalSale * vat / 100) : 0;
     return {
       id: inv.id || uid(),
       number: String(inv.number == null ? '' : inv.number),
       date: String(inv.date || todayISO()),
       customer: String(inv.customer || ''),
+      customerInn: String(inv.customerInn || ''),
+      customerKpp: String(inv.customerKpp || ''),
+      customerAddress: String(inv.customerAddress || ''),
       markup: toNum(inv.markup),
+      vat: vat,
+      vatAmount: vatAmount,
+      totalWithVat: round2(totalSale + vatAmount),
       lines: lines,
-      totalCost: inv.totalCost != null ? round2(toNum(inv.totalCost)) : round2(lines.reduce(function (s, l) { return s + l.sumCost; }, 0)),
-      totalSale: inv.totalSale != null ? round2(toNum(inv.totalSale)) : round2(lines.reduce(function (s, l) { return s + l.sumSale; }, 0)),
+      positions: countable.length,
+      totalCost: totalCost,
+      totalSale: totalSale,
       deducted: !!inv.deducted,
       createdAt: inv.createdAt || new Date().toISOString(),
+    };
+  }
+
+  function normalizeProduct(raw) {
+    const p = raw && typeof raw === 'object' ? raw : {};
+    const comps = new Map();
+    (Array.isArray(p.components) ? p.components : []).forEach(function (c) {
+      const itemId = String(c.itemId || '');
+      const qty = round3(toNum(c.qty));
+      if (!itemId || !(qty > 0)) return;
+      comps.set(itemId, round3((comps.get(itemId) || 0) + qty));
+    });
+    return {
+      id: p.id || uid(),
+      name: String(p.name || '').trim(),
+      sku: String(p.sku || '').trim(),
+      unit: normalizeUnit(p.unit || 'компл'),
+      components: Array.from(comps.entries()).map(function (entry) {
+        return { itemId: entry[0], qty: entry[1] };
+      }),
     };
   }
 
@@ -1401,13 +1655,14 @@ function downloadXlsx(bytes, filename) {
     const company = Object.assign(d.company, src.company && typeof src.company === 'object' ? src.company : {});
     const settings = Object.assign(d.settings, src.settings && typeof src.settings === 'object' ? src.settings : {});
     const items = (Array.isArray(src.items) ? src.items : []).map(function (it) {
+      const unit = normalizeUnit(it.unit);
       return {
         id: it.id || uid(),
         name: String(it.name || '').trim(),
         sku: String(it.sku || '').trim(),
-        unit: String(it.unit || 'шт').trim() || 'шт',
+        unit: unit,
         price: round2(toNum(it.price)),
-        qty: roundQty(toNum(it.qty), it.unit),
+        qty: roundQty(toNum(it.qty), unit),
       };
     }).filter(function (it) { return it.name !== ''; });
     const catalog = (Array.isArray(src.catalog) ? src.catalog : []).map(function (c) {
@@ -1419,19 +1674,28 @@ function downloadXlsx(bytes, filename) {
       };
     }).filter(function (c) { return c.name !== ''; });
     const invoices = (Array.isArray(src.invoices) ? src.invoices : []).map(normalizeInvoice);
+    const products = (Array.isArray(src.products) ? src.products : []).map(normalizeProduct)
+      .filter(function (p) { return p.name !== ''; });
     const maxNumber = invoices.reduce(function (m, inv) {
       const n = parseInt(String(inv.number).replace(/\D/g, ''), 10);
       return Number.isFinite(n) ? Math.max(m, n) : m;
     }, 0);
+    const hiddenTabs = Array.from(new Set(
+      (Array.isArray(settings.hiddenTabs) ? settings.hiddenTabs : [])
+        .filter(function (id) { return TABS.some(function (t) { return t.id === id; }); })
+    ));
     return {
       version: APP_VERSION,
       company: company,
       settings: {
         markup: Math.max(0, toNum(settings.markup)),
         nextNumber: Math.max(Math.max(1, Math.floor(toNum(settings.nextNumber)) || 1), maxNumber + 1),
+        vat: Math.max(0, toNum(settings.vat)),
+        hiddenTabs: hiddenTabs.length >= TABS.length ? [] : hiddenTabs,
       },
       items: items,
       catalog: catalog,
+      products: products,
       invoices: invoices,
     };
   }
@@ -1473,9 +1737,16 @@ function downloadXlsx(bytes, filename) {
       number: String(state.settings.nextNumber),
       date: todayISO(),
       customer: '',
+      customerInn: '',
+      customerKpp: '',
+      customerAddress: '',
       markup: state.settings.markup,
+      vat: state.settings.vat || 0,
       deduct: true,
       lines: {},
+      products: {},
+      order: [],
+      productNames: {},
     };
   }
 
@@ -1483,14 +1754,80 @@ function downloadXlsx(bytes, filename) {
     const d = ui.draft;
     const markup = Math.max(0, toNum(d.markup));
     const lines = [];
-    Object.keys(d.lines).forEach(function (id) {
-      const item = state.items.find(function (x) { return x.id === id; });
-      const qty = roundQty(toNum(d.lines[id]), item.unit);
-      if (!item || !(qty > 0)) return;
+    const order = Array.isArray(d.order) ? d.order.slice() : [];
+
+    Object.keys(d.lines || {}).forEach(function (id) {
+      if (!order.some(function (e) { return e.type === 'item' && e.id === id; })) {
+        order.push({ type: 'item', id: id });
+      }
+    });
+    Object.keys(d.products || {}).forEach(function (id) {
+      if (!order.some(function (e) { return e.type === 'product' && e.id === id; })) {
+        order.push({ type: 'product', id: id });
+      }
+    });
+
+    order.forEach(function (entry) {
+      if (entry.type === 'product') {
+        const product = state.products.find(function (p) { return p.id === entry.id; });
+        const setQty = roundQty(toNum(d.products ? d.products[entry.id] : 0), product ? product.unit : 'компл');
+        if (!product || !(setQty > 0)) return;
+        const groupId = 'grp-' + product.id;
+        lines.push({
+          kind: 'product',
+          groupId: groupId,
+          productId: product.id,
+          isGroup: true,
+          countable: false,
+          level: 1,
+          name: (d.productNames && d.productNames[product.id]) || product.name,
+          sku: product.sku,
+          unit: product.unit,
+          qty: setQty,
+          cost: 0,
+          sale: 0,
+          sumCost: 0,
+          sumSale: 0,
+        });
+        (product.components || []).forEach(function (comp) {
+          const item = state.items.find(function (it) { return it.id === comp.itemId; });
+          if (!item) return;
+          const qty = roundQty(toNum(comp.qty) * setQty, item.unit);
+          if (!(qty > 0)) return;
+          const cost = round2(item.price);
+          const sale = round2(cost * (1 + markup / 100));
+          lines.push({
+            kind: 'component',
+            parentId: groupId,
+            itemId: item.id,
+            isGroup: false,
+            countable: true,
+            level: 2,
+            name: item.name,
+            sku: item.sku,
+            unit: item.unit,
+            qty: qty,
+            cost: cost,
+            sale: sale,
+            sumCost: round2(cost * qty),
+            sumSale: round2(sale * qty),
+          });
+        });
+        return;
+      }
+
+      const item = state.items.find(function (x) { return x.id === entry.id; });
+      if (!item) return;
+      const qty = roundQty(toNum(d.lines ? d.lines[entry.id] : 0), item.unit);
+      if (!(qty > 0)) return;
       const cost = round2(item.price);
       const sale = round2(cost * (1 + markup / 100));
       lines.push({
-        itemId: id,
+        kind: 'item',
+        itemId: item.id,
+        isGroup: false,
+        countable: true,
+        level: 1,
         name: item.name,
         sku: item.sku,
         unit: item.unit,
@@ -1501,14 +1838,38 @@ function downloadXlsx(bytes, filename) {
         sumSale: round2(sale * qty),
       });
     });
-    const totalCost = round2(lines.reduce(function (s, l) { return s + l.sumCost; }, 0));
-    const totalSale = round2(lines.reduce(function (s, l) { return s + l.sumSale; }, 0));
+
+    let main = 0;
+    let sub = 0;
+    lines.forEach(function (l) {
+      if (l.level === 1) {
+        main++;
+        sub = 0;
+        l.number = String(main);
+      } else {
+        sub++;
+        l.number = main + '.' + sub;
+      }
+    });
+
+    const countable = lines.filter(function (l) { return l.countable; });
+    const totalCost = round2(countable.reduce(function (s, l) { return s + l.sumCost; }, 0));
+    const totalSale = round2(countable.reduce(function (s, l) { return s + l.sumSale; }, 0));
+    const vat = Math.max(0, toNum(d.vat));
+    const vatAmount = vat > 0 ? round2(totalSale * vat / 100) : 0;
     return {
       number: String(d.number || '').trim(),
       date: d.date,
       customer: String(d.customer || '').trim(),
+      customerInn: String(d.customerInn || '').trim(),
+      customerKpp: String(d.customerKpp || '').trim(),
+      customerAddress: String(d.customerAddress || '').trim(),
       markup: markup,
+      vat: vat,
+      vatAmount: vatAmount,
+      totalWithVat: round2(totalSale + vatAmount),
       lines: lines,
+      positions: countable.length,
       totalCost: totalCost,
       totalSale: totalSale,
     };
@@ -1620,7 +1981,7 @@ function downloadXlsx(bytes, filename) {
       '<input name="name" maxlength="200" autocomplete="off" placeholder="Например, Кабель ВВГнг(А)-LS 3×2,5" value="' + esc(item ? item.name : '') + '"></label>' +
       '<div class="form-row">' +
       '<label class="field"><span>Артикул</span><input name="sku" maxlength="60" autocomplete="off" value="' + esc(item ? item.sku : '') + '"></label>' +
-      '<label class="field"><span>Ед. изм.</span><input name="unit" list="units" maxlength="12" autocomplete="off" value="' + esc(item ? item.unit : 'шт') + '"></label>' +
+      '<label class="field"><span>Ед. изм.</span><select name="unit">' + unitOptions(item ? item.unit : 'шт') + '</select></label>' +
       '</div>' +
       '<div class="form-row">' +
       '<label class="field"><span>Цена закупки, \u20bd <em>*</em></span><input name="price" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + (item ? fmtNumInput(item.price) : '') + '"></label>' +
@@ -1659,12 +2020,13 @@ function downloadXlsx(bytes, filename) {
               priceInput.focus();
               return;
             }
+            const unit = normalizeUnit(form.elements.unit.value);
             const data = {
               name: name,
               sku: form.elements.sku.value.trim(),
-              unit: form.elements.unit.value.trim() || 'шт',
+              unit: unit,
               price: round2(toNum(priceInput.value)),
-              qty: roundQty(toNum(form.elements.qty.value), form.elements.unit.value.trim() || 'шт'),
+              qty: roundQty(toNum(form.elements.qty.value), unit),
             };
             if (item) Object.assign(item, data);
             else state.items.push(Object.assign({ id: uid() }, data));
@@ -2083,6 +2445,280 @@ function downloadXlsx(bytes, filename) {
     toast('Добавлено в каталог: ' + missing.length);
   }
 
+  function productComponentRows(product) {
+    return (product.components || []).map(function (c) {
+      const item = state.items.find(function (it) { return it.id === c.itemId; });
+      return item ? { item: item, qty: toNum(c.qty) } : null;
+    }).filter(Boolean);
+  }
+
+  function productCost(product) {
+    return round2(productComponentRows(product).reduce(function (sum, c) {
+      return sum + toNum(c.item.price) * c.qty;
+    }, 0));
+  }
+
+  function productSale(product, markup) {
+    return round2(productCost(product) * (1 + Math.max(0, toNum(markup)) / 100));
+  }
+
+  function renderProducts(view) {
+    view.innerHTML =
+      '<div class="tab-page">' +
+      '<div class="page-head">' +
+      '<div class="page-title"><h2>Изделия</h2><p>Сборки из комплектующих: рукава, фитинги, услуги. Изделие можно выбрать в счёте.</p></div>' +
+      '<div class="head-actions"><button class="btn primary" data-act="add-product">' + icon('plus') + '<span>Добавить изделие</span></button></div>' +
+      '</div>' +
+      '<div class="kpis" id="products-kpis"></div>' +
+      '<section class="card">' +
+      '<div class="card-head">' +
+      '<div class="search">' + icon('search') + '<input id="products-search" type="search" placeholder="Поиск изделия или артикула" value="' + esc(ui.productSearch) + '"></div>' +
+      '<span class="muted" id="products-found"></span>' +
+      '</div>' +
+      '<div class="table-wrap"><table class="data-table products-table">' +
+      '<thead><tr><th>Наименование</th><th>Артикул</th><th>Состав</th><th class="r">Себестоимость</th><th class="r">С наценкой</th><th class="actions-col"></th></tr></thead>' +
+      '<tbody id="products-body"></tbody></table></div>' +
+      '<div id="products-empty"></div>' +
+      '</section></div>';
+
+    const page = view.firstElementChild;
+    const search = $('#products-search', page);
+    search.addEventListener('input', function () {
+      ui.productSearch = search.value;
+      paintProducts();
+    });
+
+    page.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'add-product') openProductModal(null, {});
+      else if (act === 'edit-product') openProductModal(btn.dataset.id, {});
+      else if (act === 'copy-product') {
+        const product = state.products.find(function (p) { return p.id === btn.dataset.id; });
+        if (product) openProductModal(null, { copyFrom: product });
+      } else if (act === 'del-product') removeProduct(btn.dataset.id);
+    });
+
+    paintProducts();
+  }
+
+  function paintProducts() {
+    const body = $('#products-body');
+    if (!body) return;
+    const all = state.products;
+    const query = ui.productSearch.trim().toLowerCase();
+    const list = query
+      ? all.filter(function (p) { return (p.name + ' ' + p.sku).toLowerCase().indexOf(query) !== -1; })
+      : all;
+    const emptyEl = $('#products-empty');
+    const foundEl = $('#products-found');
+    const markup = state.settings.markup;
+
+    if (!list.length) {
+      body.innerHTML = '';
+      foundEl.textContent = all.length ? 'Ничего не найдено' : '';
+      emptyEl.innerHTML = all.length
+        ? '<div class="empty"><div class="empty-icon">' + icon('search', 26) + '</div>' +
+          '<div class="empty-title">Ничего не найдено</div><div class="empty-text">Измените запрос или очистите поиск.</div></div>'
+        : '<div class="empty"><div class="empty-icon">' + icon('box', 28) + '</div>' +
+          '<div class="empty-title">Изделий пока нет</div>' +
+          '<div class="empty-text">Соберите изделие из комплектующих. Его можно будет выбрать в счёте, а в счёте — собрать новое изделие из выбранных позиций.</div>' +
+          '<div class="head-actions"><button class="btn primary" data-act="add-product">' + icon('plus') + '<span>Добавить изделие</span></button></div></div>';
+    } else {
+      emptyEl.innerHTML = '';
+      body.innerHTML = list.map(function (p) {
+        const rows = productComponentRows(p);
+        const names = rows.map(function (r) { return r.item.name; });
+        const preview = names.slice(0, 3).join(', ') + (names.length > 3 ? ' и ещё ' + (names.length - 3) : '');
+        return '<tr>' +
+          '<td><div class="cell-name">' + esc(p.name) + '</div>' +
+          (p.sku ? '' : '') + '</td>' +
+          '<td class="muted">' + (p.sku ? esc(p.sku) : '<span class="cell-empty">—</span>') + '</td>' +
+          '<td><span class="status in">' + rows.length + ' поз.</span>' +
+          (preview ? '<div class="cell-sub">' + esc(preview) + '</div>' : '<div class="cell-sub">комплектующие не добавлены</div>') + '</td>' +
+          '<td class="r">' + fmtMoney(productCost(p)) + '</td>' +
+          '<td class="r">' + fmtMoney(productSale(p, markup)) + '</td>' +
+          '<td class="r"><div class="row-actions">' +
+          '<button class="icon-btn" data-act="copy-product" data-id="' + p.id + '" title="Копировать">' + icon('copy') + '</button>' +
+          '<button class="icon-btn" data-act="edit-product" data-id="' + p.id + '" title="Изменить">' + icon('pencil') + '</button>' +
+          '<button class="icon-btn danger" data-act="del-product" data-id="' + p.id + '" title="Удалить">' + icon('trash') + '</button>' +
+          '</div></td></tr>';
+      }).join('');
+      foundEl.textContent = query ? 'Найдено: ' + list.length + ' из ' + all.length : 'Всего: ' + all.length;
+    }
+
+    const costs = all.map(productCost);
+    const avg = costs.length ? costs.reduce(function (s, v) { return s + v; }, 0) / costs.length : 0;
+    const componentCount = all.reduce(function (s, p) { return s + productComponentRows(p).length; }, 0);
+    $('#products-kpis').innerHTML = kpiCards([
+      { label: 'Изделий', value: all.length, sub: 'в справочнике' },
+      { label: 'Комплектующих', value: componentCount, sub: 'связей с номенклатурой' },
+      { label: 'Средняя себестоимость', value: money(avg), sub: 'по изделиям' },
+    ]);
+  }
+
+  function openProductModal(id, options) {
+    const opts = options || {};
+    const source = id ? state.products.find(function (p) { return p.id === id; }) : null;
+    const base = opts.copyFrom || source;
+    const isCopy = !!opts.copyFrom;
+    const comps = {};
+    if (opts.components) {
+      Object.keys(opts.components).forEach(function (itemId) { comps[itemId] = toNum(opts.components[itemId]); });
+    } else if (base) {
+      (base.components || []).forEach(function (c) { comps[c.itemId] = toNum(c.qty); });
+    }
+    let unit = normalizeUnit(opts.unit || (base ? base.unit : 'компл'));
+    let filter = '';
+    const initialName = opts.name != null ? opts.name : (base ? (isCopy ? base.name + ' (копия)' : base.name) : '');
+    const initialSku = opts.sku != null ? opts.sku : (base ? (isCopy && base.sku ? base.sku + '-COPY' : base.sku) : '');
+
+    const costFromComps = function () {
+      return round2(Object.keys(comps).reduce(function (sum, itemId) {
+        const item = state.items.find(function (it) { return it.id === itemId; });
+        return item ? sum + toNum(item.price) * toNum(comps[itemId]) : sum;
+      }, 0));
+    };
+
+    showModal(
+      '<form id="product-form" novalidate>' +
+      '<div class="modal-head"><h3>' + (source && !isCopy ? 'Изменить изделие' : 'Новое изделие') + '</h3>' +
+      '<button type="button" class="icon-btn" data-close>' + icon('x') + '</button></div>' +
+      '<p class="modal-sub">Отметьте комплектующие и укажите количество на одно изделие.</p>' +
+      '<label class="field"><span>Наименование <em>*</em></span>' +
+      '<input name="name" maxlength="200" autocomplete="off" placeholder="Например, Рукав в сборе" value="' + esc(initialName) + '"></label>' +
+      '<div class="form-row">' +
+      '<label class="field"><span>Артикул</span><input name="sku" maxlength="60" autocomplete="off" value="' + esc(initialSku) + '"></label>' +
+      '<label class="field"><span>Ед. изм.</span><select name="unit">' + unitOptions(unit) + '</select></label>' +
+      '</div>' +
+      '<div class="search small">' + icon('search') + '<input id="product-comp-search" type="search" placeholder="Поиск комплектующей" autocomplete="off"></div>' +
+      '<div class="picker product-picker" id="product-comp-picker"></div>' +
+      '<div class="product-total" id="product-total"></div>' +
+      '<div class="modal-actions"><button type="button" class="btn" data-close>Отмена</button>' +
+      '<button type="submit" class="btn primary">Сохранить</button></div></form>',
+      {
+        onMount: function (modal, close) {
+          const form = modal.querySelector('#product-form');
+          const picker = modal.querySelector('#product-comp-picker');
+          const totalEl = modal.querySelector('#product-total');
+
+          const updateTotal = function () {
+            const cost = costFromComps();
+            const sale = round2(cost * (1 + Math.max(0, toNum(state.settings.markup)) / 100));
+            totalEl.innerHTML = 'Себестоимость: <b>' + money(cost) + '</b> · с наценкой ' +
+              fmtPct(state.settings.markup) + '%: <b>' + money(sale) + '</b>';
+          };
+
+          const paintCompPicker = function () {
+            const query = filter.trim().toLowerCase();
+            const list = query
+              ? state.items.filter(function (it) { return (it.name + ' ' + it.sku).toLowerCase().indexOf(query) !== -1; })
+              : state.items;
+            if (!state.items.length) {
+              picker.innerHTML = '<div class="empty small"><div class="empty-text">Номенклатура пуста — сначала добавьте комплектующие.</div></div>';
+              return;
+            }
+            if (!list.length) {
+              picker.innerHTML = '<div class="empty small"><div class="empty-text">Ничего не найдено</div></div>';
+              return;
+            }
+            picker.innerHTML = list.map(function (it) {
+              const sel = Object.prototype.hasOwnProperty.call(comps, it.id);
+              const qty = sel ? comps[it.id] : 1;
+              return '<div class="pick' + (sel ? ' sel' : '') + '" data-id="' + it.id + '">' +
+                '<input type="checkbox" data-cpick="' + it.id + '"' + (sel ? ' checked' : '') + ' aria-label="Выбрать">' +
+                '<div class="pick-main"><div class="pick-name">' + esc(it.name) + '</div>' +
+                '<div class="pick-sub">' + (it.sku ? esc(it.sku) + ' · ' : '') + 'остаток: ' + stockLabel(it.qty, it.unit) + ' ' + esc(it.unit) + '</div></div>' +
+                '<div class="pick-price">' + fmtMoney(it.price) + '</div>' +
+                '<input class="pick-qty" type="number" min="0" step="any" data-cqty="' + it.id + '" value="' + esc(fmtNumInput(qty, it.unit)) + '"' + (sel ? '' : ' disabled') + ' aria-label="Количество">' +
+                '</div>';
+            }).join('');
+          };
+
+          paintCompPicker();
+          updateTotal();
+
+          modal.querySelector('#product-comp-search').addEventListener('input', function (e) {
+            filter = e.target.value;
+            paintCompPicker();
+          });
+
+          picker.addEventListener('change', function (e) {
+            const cb = e.target.closest('input[type="checkbox"][data-cpick]');
+            if (!cb) return;
+            const itemId = cb.dataset.cpick;
+            if (cb.checked) comps[itemId] = toNum(comps[itemId]) || 1;
+            else delete comps[itemId];
+            paintCompPicker();
+            updateTotal();
+          });
+
+          picker.addEventListener('input', function (e) {
+            const qi = e.target.closest('input[data-cqty]');
+            if (!qi) return;
+            comps[qi.dataset.cqty] = Math.max(0, toNum(qi.value));
+            updateTotal();
+          });
+
+          picker.addEventListener('click', function (e) {
+            if (e.target.closest('input')) return;
+            const row = e.target.closest('.pick');
+            if (!row) return;
+            const itemId = row.dataset.id;
+            if (Object.prototype.hasOwnProperty.call(comps, itemId)) delete comps[itemId];
+            else comps[itemId] = 1;
+            paintCompPicker();
+            updateTotal();
+          });
+
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = form.elements.name.value.trim();
+            if (!name) {
+              toast('Укажите наименование изделия', 'error');
+              form.elements.name.focus();
+              return;
+            }
+            const components = Object.keys(comps).map(function (itemId) {
+              return { itemId: itemId, qty: round3(toNum(comps[itemId])) };
+            }).filter(function (c) { return c.qty > 0; });
+            if (!components.length) {
+              toast('Добавьте хотя бы одну комплектующую', 'error');
+              return;
+            }
+            unit = normalizeUnit(form.elements.unit.value);
+            const data = { name: name, sku: form.elements.sku.value.trim(), unit: unit, components: components };
+            let product;
+            if (source && !isCopy) {
+              Object.assign(source, data);
+              product = source;
+            } else {
+              product = Object.assign({ id: uid() }, data);
+              state.products.push(product);
+            }
+            saveState();
+            close();
+            toast(source && !isCopy ? 'Изделие обновлено' : 'Изделие добавлено');
+            if (typeof opts.afterSave === 'function') opts.afterSave(product);
+            else renderApp();
+          });
+        },
+      }
+    );
+  }
+
+  async function removeProduct(id) {
+    const product = state.products.find(function (p) { return p.id === id; });
+    if (!product) return;
+    const ok = await confirmDialog('Удалить изделие?', '«' + product.name + '» будет удалено из справочника. Сохранённые счета не изменятся.', 'Удалить');
+    if (!ok) return;
+    state.products = state.products.filter(function (p) { return p.id !== id; });
+    saveState();
+    renderApp();
+    toast('Изделие удалено');
+  }
+
   function openStockAddModal(catId) {
     const cat = state.catalog.find(function (c) { return c.id === catId; });
     if (!cat) return;
@@ -2097,7 +2733,7 @@ function downloadXlsx(bytes, filename) {
       '</div>' +
       '<div class="form-row">' +
       '<label class="field"><span>Количество <em>*</em></span><input id="stock-add-qty" inputmode="decimal" autocomplete="off" value="1"></label>' +
-      '<label class="field"><span>Ед. изм.</span><input id="stock-add-unit" list="units" autocomplete="off" value="' + esc(match ? match.unit : 'шт') + '"></label>' +
+      '<label class="field"><span>Ед. изм.</span><select id="stock-add-unit">' + unitOptions(match ? match.unit : 'шт') + '</select></label>' +
       '</div>' +
       '<label class="field"><span>Цена закупки, \u20bd</span><input id="stock-add-price" inputmode="decimal" autocomplete="off" value="' + fmtNumInput(cat.price) + '"></label>' +
       '<div class="hint">' + (match
@@ -2113,7 +2749,7 @@ function downloadXlsx(bytes, filename) {
             const qtyInput = form.querySelector('#stock-add-qty');
             const unitInput = form.querySelector('#stock-add-unit');
             const priceInput = form.querySelector('#stock-add-price');
-            const unit = unitInput.value.trim() || 'шт';
+            const unit = normalizeUnit(unitInput.value);
             const qty = roundQty(toNum(qtyInput.value), unit);
             if (!(qty > 0)) {
               toast('Укажите количество больше нуля', 'error');
@@ -2284,7 +2920,7 @@ function downloadXlsx(bytes, filename) {
     view.innerHTML =
       '<div class="tab-page">' +
       '<div class="page-head">' +
-      '<div class="page-title"><h2>Счёт на оплату</h2><p>Выберите позиции — затраты, стоимость услуг и итог посчитаются автоматически</p></div>' +
+      '<div class="page-title"><h2>Счёт на оплату</h2><p>Счёт и спецификация по законодательству РФ: изделия, комплектующие и услуги с иерархической нумерацией</p></div>' +
       '</div>' +
       '<div class="invoice-layout">' +
       '<section class="card builder">' +
@@ -2295,12 +2931,24 @@ function downloadXlsx(bytes, filename) {
       '</div>' +
       '<label class="field"><span>Покупатель</span><input id="inv-customer" autocomplete="off" placeholder="ООО «Ромашка» или ИП Иванов" value="' + esc(d.customer) + '"></label>' +
       '<div class="form-row">' +
-      '<label class="field"><span>Стоимость услуг, % от затрат</span><input id="inv-markup" type="number" min="0" max="1000" step="any" value="' + esc(d.markup) + '"></label>' +
-      '<label class="check big"><input type="checkbox" id="inv-deduct"' + (d.deduct ? ' checked' : '') + '><span>Списать со склада</span></label>' +
+      '<label class="field"><span>ИНН покупателя</span><input id="inv-customer-inn" inputmode="numeric" maxlength="12" autocomplete="off" value="' + esc(d.customerInn) + '"></label>' +
+      '<label class="field"><span>КПП покупателя</span><input id="inv-customer-kpp" inputmode="numeric" maxlength="9" autocomplete="off" value="' + esc(d.customerKpp) + '"></label>' +
       '</div>' +
-      '<div class="hint" id="markup-hint">Цена в счёте = закупочная цена + стоимость услуг.</div>' +
-      '<div class="picker-head"><span class="label">Номенклатура</span><span class="muted" id="pick-count"></span></div>' +
-      '<div class="search small">' + icon('search') + '<input id="inv-search" type="search" placeholder="Поиск позиции" value="' + esc(ui.pickSearch) + '"></div>' +
+      '<label class="field"><span>Адрес покупателя</span><input id="inv-customer-address" autocomplete="off" value="' + esc(d.customerAddress) + '"></label>' +
+      '<div class="form-row">' +
+      '<label class="field"><span>Стоимость услуг, % от затрат</span><input id="inv-markup" type="number" min="0" max="1000" step="any" value="' + esc(d.markup) + '"></label>' +
+      '<label class="field"><span>НДС</span><select id="inv-vat">' +
+      '<option value="0"' + (toNum(d.vat) === 0 ? ' selected' : '') + '>Без НДС</option>' +
+      '<option value="20"' + (toNum(d.vat) === 20 ? ' selected' : '') + '>НДС 20%</option>' +
+      '<option value="10"' + (toNum(d.vat) === 10 ? ' selected' : '') + '>НДС 10%</option>' +
+      '</select></label>' +
+      '</div>' +
+      '<label class="check big"><input type="checkbox" id="inv-deduct"' + (d.deduct ? ' checked' : '') + '><span>Списать со склада</span></label>' +
+      '<div class="hint" id="markup-hint">Цена в счёте = закупочная цена + стоимость услуг. НДС добавляется сверху.</div>' +
+      '<div class="picker-head"><span class="label">Позиции счёта</span>' +
+      '<span class="head-actions"><button type="button" class="link" id="build-product">Собрать изделие из выбранного</button>' +
+      '<span class="muted" id="pick-count"></span></span></div>' +
+      '<div class="search small">' + icon('search') + '<input id="inv-search" type="search" placeholder="Поиск изделия или позиции" value="' + esc(ui.pickSearch) + '"></div>' +
       '<div class="picker" id="picker"></div>' +
       '<div class="builder-foot">' +
       '<div class="draft-total"><span>К оплате</span><b id="draft-total">0 \u20bd</b></div>' +
@@ -2331,7 +2979,11 @@ function downloadXlsx(bytes, filename) {
     const numInput = $('#inv-num', page);
     const dateInput = $('#inv-date', page);
     const customerInput = $('#inv-customer', page);
+    const customerInnInput = $('#inv-customer-inn', page);
+    const customerKppInput = $('#inv-customer-kpp', page);
+    const customerAddressInput = $('#inv-customer-address', page);
     const markupInput = $('#inv-markup', page);
+    const vatInput = $('#inv-vat', page);
     const deductInput = $('#inv-deduct', page);
     const searchInput = $('#inv-search', page);
     const picker = $('#picker', page);
@@ -2348,8 +3000,15 @@ function downloadXlsx(bytes, filename) {
     numInput.addEventListener('input', function () { d.number = numInput.value; draftChanged(); });
     dateInput.addEventListener('input', function () { d.date = dateInput.value; draftChanged(); });
     customerInput.addEventListener('input', function () { d.customer = customerInput.value; draftChanged(); });
+    customerInnInput.addEventListener('input', function () { d.customerInn = customerInnInput.value; draftChanged(); });
+    customerKppInput.addEventListener('input', function () { d.customerKpp = customerKppInput.value; draftChanged(); });
+    customerAddressInput.addEventListener('input', function () { d.customerAddress = customerAddressInput.value; draftChanged(); });
     markupInput.addEventListener('input', function () {
       d.markup = Math.max(0, toNum(markupInput.value));
+      draftChanged();
+    });
+    vatInput.addEventListener('change', function () {
+      d.vat = Math.max(0, toNum(vatInput.value));
       draftChanged();
     });
     deductInput.addEventListener('change', function () { d.deduct = deductInput.checked; });
@@ -2362,24 +3021,44 @@ function downloadXlsx(bytes, filename) {
     picker.addEventListener('change', function (e) {
       const cb = e.target.closest('input[type="checkbox"][data-pick]');
       if (!cb) return;
-      togglePick(cb.dataset.pick, cb.checked);
+      toggleEntry(cb.dataset.pickType || 'item', cb.dataset.pick, cb.checked);
     });
 
     picker.addEventListener('input', function (e) {
+      const ni = e.target.closest('input[data-product-name]');
+      if (ni) {
+        d.productNames[ni.dataset.productName] = ni.value;
+        paintDraftTotal();
+        paintDoc();
+        return;
+      }
       const qi = e.target.closest('input[data-qty]');
       if (!qi) return;
       const id = qi.dataset.qty;
-      d.lines[id] = Math.max(0, toNum(qi.value));
+      const type = qi.dataset.qtyType || 'item';
+      if (type === 'product') d.products[id] = Math.max(0, toNum(qi.value));
+      else d.lines[id] = Math.max(0, toNum(qi.value));
       paintDraftTotal();
       paintDoc();
     });
 
     picker.addEventListener('click', function (e) {
-      if (e.target.closest('input')) return;
+      const edit = e.target.closest('[data-edit-product]');
+      if (edit) {
+        openProductModal(edit.dataset.editProduct, {
+          afterSave: function () { paintPicker(); paintDraftTotal(); paintDoc(); },
+        });
+        return;
+      }
+      if (e.target.closest('input, button, a')) return;
       const row = e.target.closest('.pick');
       if (!row) return;
+      const type = row.dataset.type || 'item';
       const id = row.dataset.id;
-      togglePick(id, !(id in d.lines));
+      const selected = type === 'product'
+        ? Object.prototype.hasOwnProperty.call(d.products, id)
+        : Object.prototype.hasOwnProperty.call(d.lines, id);
+      toggleEntry(type, id, !selected);
     });
 
     page.addEventListener('click', function (e) {
@@ -2398,6 +3077,7 @@ function downloadXlsx(bytes, filename) {
     });
 
     $('#inv-save', page).addEventListener('click', saveInvoice);
+    $('#build-product', page).addEventListener('click', buildProductFromDraft);
     $('#inv-reset', page).addEventListener('click', function () {
       ui.draft = newDraft();
       ui.viewInvoice = null;
@@ -2423,45 +3103,106 @@ function downloadXlsx(bytes, filename) {
     const picker = $('#picker');
     if (!picker) return;
     const d = ui.draft;
+    if (!Array.isArray(d.order)) d.order = [];
+    if (!d.products) d.products = {};
+    if (!d.productNames) d.productNames = {};
     const query = ui.pickSearch.trim().toLowerCase();
-    const list = query
-      ? state.items.filter(function (it) { return (it.name + ' ' + it.sku).toLowerCase().indexOf(query) !== -1; })
-      : state.items;
+    const products = (state.products || []).filter(function (p) {
+      return !query || (p.name + ' ' + p.sku).toLowerCase().indexOf(query) !== -1;
+    });
+    const items = state.items.filter(function (it) {
+      return !query || (it.name + ' ' + it.sku).toLowerCase().indexOf(query) !== -1;
+    });
 
-    const count = Object.keys(d.lines).length;
+    const count = Object.keys(d.lines || {}).length + Object.keys(d.products || {}).length;
     const countEl = $('#pick-count');
     if (countEl) countEl.textContent = count ? 'выбрано: ' + count : 'ничего не выбрано';
     if (!$('#draft-total')) return;
 
-    if (!state.items.length) {
-      picker.innerHTML = '<div class="empty small"><div class="empty-text">Номенклатура пуста — добавьте позиции, чтобы выбрать их в счёт.</div>' +
+    if (!state.items.length && !(state.products || []).length) {
+      picker.innerHTML = '<div class="empty small"><div class="empty-text">Номенклатура пуста — добавьте позиции или изделия, чтобы выбрать их в счёт.</div>' +
         '<div class="head-actions"><button class="btn small" data-go="items">Перейти в номенклатуру</button></div></div>';
       return;
     }
-    if (!list.length) {
+    if (!products.length && !items.length) {
       picker.innerHTML = '<div class="empty small"><div class="empty-text">Ничего не найдено</div></div>';
       return;
     }
 
-    picker.innerHTML = list.map(function (it) {
-      const sel = Object.prototype.hasOwnProperty.call(d.lines, it.id);
-      const qty = sel ? d.lines[it.id] : 1;
-      return '<div class="pick' + (sel ? ' sel' : '') + '" data-id="' + it.id + '">' +
-        '<input type="checkbox" data-pick="' + it.id + '"' + (sel ? ' checked' : '') + ' aria-label="Выбрать">' +
-        '<div class="pick-main"><div class="pick-name">' + esc(it.name) + '</div>' +
-        '<div class="pick-sub">' + (it.sku ? esc(it.sku) + ' · ' : '') + 'остаток: ' + stockLabel(it.qty, it.unit) + ' ' + esc(it.unit) + '</div></div>' +
-        '<div class="pick-price">' + fmtMoney(it.price) + '</div>' +
-        '<input class="pick-qty" type="number" min="0" step="any" data-qty="' + it.id + '" value="' + esc(fmtNumInput(qty, it.unit)) + '"' + (sel ? '' : ' disabled') + ' aria-label="Количество">' +
-        '</div>';
-    }).join('');
+    const productHtml = products.length
+      ? '<div class="picker-head"><span class="label">Изделия</span><span class="muted">сборки из комплектующих</span></div>' +
+        products.map(function (p) {
+          const sel = Object.prototype.hasOwnProperty.call(d.products, p.id);
+          const qty = sel ? d.products[p.id] : 1;
+          const rows = productComponentRows(p);
+          const names = rows.map(function (r) { return r.item.name; });
+          const preview = names.slice(0, 2).join(', ') + (names.length > 2 ? ' и ещё ' + (names.length - 2) : '');
+          const groupName = (d.productNames && d.productNames[p.id]) || p.name;
+          const extra = sel
+            ? '<div class="pick-extra"><input data-product-name="' + p.id + '" value="' + esc(groupName) + '" maxlength="200" placeholder="Название изделия в счёте" aria-label="Название изделия в счёте">' +
+              '<button type="button" class="link" data-edit-product="' + p.id + '">состав</button></div>'
+            : '';
+          return '<div class="product-entry">' +
+            '<div class="pick' + (sel ? ' sel' : '') + '" data-id="' + p.id + '" data-type="product">' +
+            '<input type="checkbox" data-pick="' + p.id + '" data-pick-type="product"' + (sel ? ' checked' : '') + ' aria-label="Выбрать изделие">' +
+            '<div class="pick-main"><div class="pick-name">' + esc(p.name) + '</div>' +
+            '<div class="pick-sub">' + (p.sku ? esc(p.sku) + ' · ' : '') + rows.length + ' поз.' + (preview ? ' · ' + esc(preview) : '') + '</div></div>' +
+            '<div class="pick-price">' + fmtMoney(productSale(p, d.markup)) + '</div>' +
+            '<input class="pick-qty" type="number" min="0" step="any" data-qty="' + p.id + '" data-qty-type="product" value="' + esc(fmtNumInput(qty, p.unit)) + '"' + (sel ? '' : ' disabled') + ' aria-label="Количество изделий">' +
+            '</div>' + extra + '</div>';
+        }).join('')
+      : '';
+
+    const itemsHtml = items.length
+      ? '<div class="picker-head"><span class="label">Номенклатура</span><span class="muted">комплектующие и услуги</span></div>' +
+        items.map(function (it) {
+          const sel = Object.prototype.hasOwnProperty.call(d.lines, it.id);
+          const qty = sel ? d.lines[it.id] : 1;
+          return '<div class="pick' + (sel ? ' sel' : '') + '" data-id="' + it.id + '" data-type="item">' +
+            '<input type="checkbox" data-pick="' + it.id + '" data-pick-type="item"' + (sel ? ' checked' : '') + ' aria-label="Выбрать">' +
+            '<div class="pick-main"><div class="pick-name">' + esc(it.name) + '</div>' +
+            '<div class="pick-sub">' + (it.sku ? esc(it.sku) + ' · ' : '') + 'остаток: ' + stockLabel(it.qty, it.unit) + ' ' + esc(it.unit) + '</div></div>' +
+            '<div class="pick-price">' + fmtMoney(it.price) + '</div>' +
+            '<input class="pick-qty" type="number" min="0" step="any" data-qty="' + it.id + '" data-qty-type="item" value="' + esc(fmtNumInput(qty, it.unit)) + '"' + (sel ? '' : ' disabled') + ' aria-label="Количество">' +
+            '</div>';
+        }).join('')
+      : '';
+
+    picker.innerHTML = productHtml + itemsHtml;
   }
 
-  function togglePick(id, on) {
+  function toggleEntry(type, id, on) {
     const d = ui.draft;
-    if (on) {
-      if (!Object.prototype.hasOwnProperty.call(d.lines, id)) d.lines[id] = 1;
+    if (!Array.isArray(d.order)) d.order = [];
+    if (!d.products) d.products = {};
+    if (!d.productNames) d.productNames = {};
+    if (type === 'product') {
+      if (on) {
+        if (!Object.prototype.hasOwnProperty.call(d.products, id)) {
+          d.products[id] = 1;
+          if (!d.order.some(function (e) { return e.type === 'product' && e.id === id; })) {
+            d.order.push({ type: 'product', id: id });
+          }
+          const product = (state.products || []).find(function (p) { return p.id === id; });
+          if (product && !d.productNames[id]) d.productNames[id] = product.name;
+        }
+      } else {
+        delete d.products[id];
+        delete d.productNames[id];
+        d.order = d.order.filter(function (e) { return !(e.type === 'product' && e.id === id); });
+      }
     } else {
-      delete d.lines[id];
+      if (on) {
+        if (!Object.prototype.hasOwnProperty.call(d.lines, id)) {
+          d.lines[id] = 1;
+          if (!d.order.some(function (e) { return e.type === 'item' && e.id === id; })) {
+            d.order.push({ type: 'item', id: id });
+          }
+        }
+      } else {
+        delete d.lines[id];
+        d.order = d.order.filter(function (e) { return !(e.type === 'item' && e.id === id); });
+      }
     }
     if (ui.viewInvoice) {
       ui.viewInvoice = null;
@@ -2472,11 +3213,59 @@ function downloadXlsx(bytes, filename) {
     paintDoc();
   }
 
+  function togglePick(id, on) {
+    toggleEntry('item', id, on);
+  }
+
+  function buildProductFromDraft() {
+    const d = ui.draft;
+    const ids = Object.keys(d.lines || {}).filter(function (id) { return toNum(d.lines[id]) > 0; });
+    if (!ids.length) {
+      toast('Сначала выберите позиции в счёте — из них соберётся изделие', 'error');
+      return;
+    }
+    const comps = {};
+    const names = [];
+    ids.forEach(function (id) {
+      const item = state.items.find(function (x) { return x.id === id; });
+      if (!item) return;
+      comps[id] = toNum(d.lines[id]);
+      names.push(item.name);
+    });
+    if (!Object.keys(comps).length) {
+      toast('Не удалось собрать изделие из выбранных позиций', 'error');
+      return;
+    }
+    const baseName = names.length <= 2
+      ? names.join(' + ')
+      : names.slice(0, 2).join(' + ') + ' + ещё ' + (names.length - 2);
+    openProductModal(null, {
+      components: comps,
+      name: baseName.slice(0, 200),
+      unit: 'компл',
+      afterSave: function (product) {
+        ids.forEach(function (id) {
+          delete d.lines[id];
+          d.order = d.order.filter(function (e) { return !(e.type === 'item' && e.id === id); });
+        });
+        d.products[product.id] = 1;
+        if (!d.order.some(function (e) { return e.type === 'product' && e.id === product.id; })) {
+          d.order.push({ type: 'product', id: product.id });
+        }
+        d.productNames[product.id] = product.name;
+        paintPicker();
+        paintDraftTotal();
+        paintDoc();
+        toast('Изделие добавлено в счёт и в раздел «Изделия»');
+      },
+    });
+  }
+
   function paintDraftTotal() {
     const el = $('#draft-total');
     if (!el) return;
     const inv = draftToInvoice();
-    el.textContent = money(inv.totalSale);
+    el.textContent = money(inv.totalWithVat);
   }
 
   function syncPreviewHeader() {
@@ -2495,47 +3284,73 @@ function downloadXlsx(bytes, filename) {
   function invoiceHtml(inv) {
     const c = state.company;
     const lines = inv.lines || [];
-    const rows = lines.map(function (l, i) {
-      return '<tr>' +
-        '<td class="c">' + (i + 1) + '</td>' +
-        '<td>' + esc(l.name) + (l.sku ? '<span class="doc-sku">' + esc(l.sku) + '</span>' : '') + '</td>' +
+    const rows = lines.map(function (l) {
+      const cls = l.isGroup ? 'doc-group' : (l.level > 1 ? 'doc-sub' : '');
+      const name = (l.level > 1 ? '<span class="doc-sub-mark">└</span>' : '') + esc(l.name) +
+        (l.sku ? '<span class="doc-sku">' + esc(l.sku) + '</span>' : '');
+      return '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' +
+        '<td class="c">' + esc(l.number || '') + '</td>' +
+        '<td>' + name + '</td>' +
         '<td class="c">' + esc(l.unit) + '</td>' +
         '<td class="r">' + fmtQty(l.qty, l.unit) + '</td>' +
-        '<td class="r">' + fmtMoney(l.cost) + '</td>' +
-        '<td class="r">' + fmtMoney(l.sumCost) + '</td>' +
-        '<td class="r">' + fmtMoney(l.sale) + '</td>' +
-        '<td class="r">' + fmtMoney(l.sumSale) + '</td>' +
+        '<td class="r">' + (l.isGroup ? '—' : fmtMoney(l.sale)) + '</td>' +
+        '<td class="r">' + (l.isGroup ? '—' : fmtMoney(l.sumSale)) + '</td>' +
         '</tr>';
     }).join('');
+
+    const vat = toNum(inv.vat);
+    const vatAmount = toNum(inv.vatAmount);
+    const totalWithVat = toNum(inv.totalWithVat) || (toNum(inv.totalSale) + vatAmount);
+    const supplierLine = (c.name ? esc(c.name) : '—') +
+      (c.inn ? ', ИНН ' + esc(c.inn) : '') +
+      (c.kpp ? ', КПП ' + esc(c.kpp) : '');
+    const buyerLine = (inv.customer ? esc(inv.customer) : '—') +
+      (inv.customerInn ? ', ИНН ' + esc(inv.customerInn) : '') +
+      (inv.customerKpp ? ', КПП ' + esc(inv.customerKpp) : '');
 
     return '<div class="doc-inner">' +
       '<div class="doc-head">' +
       '<div class="doc-org">' +
       '<div class="doc-org-name">' + (c.name ? esc(c.name) : 'Ваша организация') + '</div>' +
-      (c.inn ? '<div>ИНН ' + esc(c.inn) + '</div>' : '') +
+      (c.inn || c.kpp ? '<div>ИНН ' + esc(c.inn || '—') + (c.kpp ? ' / КПП ' + esc(c.kpp) : '') + '</div>' : '') +
       (c.address ? '<div>' + esc(c.address) + '</div>' : '') +
       (c.phone ? '<div>Тел.: ' + esc(c.phone) + '</div>' : '') +
       (!c.name ? '<div class="doc-hint">Заполните реквизиты в настройках</div>' : '') +
       '</div>' +
-      '<div class="doc-meta"><div class="doc-kind">СЧЁТ</div>' +
+      '<div class="doc-meta"><div class="doc-kind">Счёт на оплату</div>' +
       '<div class="doc-num">№ ' + esc(inv.number || '—') + ' от ' + ruDate(inv.date) + '</div></div>' +
       '</div>' +
       '<div class="doc-parties">' +
-      '<div><span>Поставщик:</span> ' + (c.name ? esc(c.name) : '—') + (c.inn ? ', ИНН ' + esc(c.inn) : '') + '</div>' +
-      '<div><span>Покупатель:</span> ' + (inv.customer ? esc(inv.customer) : '—') + '</div>' +
+      '<div><span>Поставщик:</span> ' + supplierLine + '</div>' +
+      (c.address ? '<div class="doc-addr">Адрес поставщика: ' + esc(c.address) + '</div>' : '') +
+      (c.bank || c.bik || c.account || c.corrAccount
+        ? '<div class="doc-bank">' +
+          (c.bank ? 'Банк: ' + esc(c.bank) + '. ' : '') +
+          (c.bik ? 'БИК ' + esc(c.bik) + '. ' : '') +
+          (c.account ? 'Р/с ' + esc(c.account) + '. ' : '') +
+          (c.corrAccount ? 'К/с ' + esc(c.corrAccount) + '.' : '') +
+          '</div>'
+        : '') +
+      '<div><span>Покупатель:</span> ' + buyerLine + '</div>' +
+      (inv.customerAddress ? '<div class="doc-addr">Адрес покупателя: ' + esc(inv.customerAddress) + '</div>' : '') +
       '</div>' +
       '<table class="doc-table"><thead><tr>' +
-      '<th class="c">№</th><th>Наименование</th><th class="c">Ед.</th><th class="r">Кол-во</th>' +
-      '<th class="r">Цена затрат</th><th class="r">Сумма затрат</th><th class="r">Цена с услугами</th><th class="r">Сумма с услугами</th>' +
+      '<th class="c">№</th><th>Наименование товара (работ, услуг)</th><th class="c">Ед.</th>' +
+      '<th class="r">Кол-во</th><th class="r">Цена, \u20bd</th><th class="r">Сумма, \u20bd</th>' +
       '</tr></thead><tbody>' +
-      (lines.length ? rows : '<tr><td colspan="8" class="doc-empty-cell">Позиции не выбраны</td></tr>') +
+      (lines.length ? rows : '<tr><td colspan="6" class="doc-empty-cell">Позиции не выбраны</td></tr>') +
       '</tbody></table>' +
       '<div class="doc-summary">' +
-      '<div class="doc-sum-row"><span>Итого затрат</span><b>' + money(inv.totalCost) + '</b></div>' +
-      '<div class="doc-sum-row"><span>Стоимость услуг</span><b>' + money(toNum(inv.totalSale) - toNum(inv.totalCost)) + '</b></div>' +
-      '<div class="doc-sum-row total"><span>Всего к оплате</span><b>' + money(inv.totalSale) + '</b></div>' +
+      '<div class="doc-sum-row"><span>Итого</span><b>' + money(inv.totalSale) + '</b></div>' +
+      (vat > 0
+        ? '<div class="doc-sum-row"><span>НДС ' + fmtPct(vat) + '%</span><b>' + money(vatAmount) + '</b></div>'
+        : '<div class="doc-sum-row"><span>НДС</span><b>Без НДС</b></div>') +
+      '<div class="doc-sum-row total"><span>Всего к оплате</span><b>' + money(totalWithVat) + '</b></div>' +
       '</div>' +
-      '<div class="doc-note">Всего наименований: ' + lines.length + '.</div>' +
+      '<div class="doc-in-words">Сумма прописью: <b>' + esc(amountInWords(totalWithVat)) + '</b></div>' +
+      '<div class="doc-note">Всего наименований: ' + (inv.positions != null ? inv.positions : lines.filter(function (l) { return !l.isGroup; }).length) + '.' +
+      (vat > 0 ? ' Сумма НДС ' + fmtPct(vat) + '% — ' + money(vatAmount) + '.' : ' НДС не облагается.') +
+      '</div>' +
       '<div class="doc-sign">' +
       '<div><span>Руководитель</span><span class="doc-line"></span><span>' + (c.director ? esc(c.director) : '') + '</span></div>' +
       '<div><span>Бухгалтер</span><span class="doc-line"></span><span>' + (c.accountant ? esc(c.accountant) : '') + '</span></div>' +
@@ -2652,8 +3467,8 @@ function downloadXlsx(bytes, filename) {
         '<td class="c"><b>' + esc(inv.number || '—') + '</b></td>' +
         '<td>' + ruDate(inv.date) + '</td>' +
         '<td>' + (inv.customer ? esc(inv.customer) : '<span class="cell-empty">—</span>') + '</td>' +
-        '<td class="r">' + inv.lines.length + '</td>' +
-        '<td class="r money-strong">' + money(inv.totalSale) + '</td>' +
+        '<td class="r">' + (inv.positions != null ? inv.positions : inv.lines.filter(function (l) { return !l.isGroup; }).length) + '</td>' +
+        '<td class="r money-strong">' + money(inv.totalWithVat || inv.totalSale) + '</td>' +
         '<td class="r"><div class="row-actions">' +
         '<button class="icon-btn" data-act="open-invoice" data-id="' + inv.id + '" title="Открыть">' + icon('file') + '</button>' +
         '<button class="icon-btn" data-act="xlsx-invoice" data-id="' + inv.id + '" title="Скачать Excel">' + icon('download') + '</button>' +
@@ -2844,59 +3659,65 @@ function downloadXlsx(bytes, filename) {
     const addRow = function (cells, h) { rows.push(cells); heights.push(h || 0); return rows.length; };
 
     const r1 = addRow([{ v: 'Счёт на оплату № ' + (inv.number || '—') + ' от ' + ruDate(inv.date), s: S.title }], 28);
-    const r2 = addRow([{ v: 'Поставщик: ' + (c.name || '—') + (c.inn ? ', ИНН ' + c.inn : '') + (c.address ? ', ' + c.address : '') + (c.phone ? ', тел. ' + c.phone : ''), s: S.subtitle }], 18);
-    const r3 = addRow([{ v: 'Покупатель: ' + (inv.customer || '—'), s: S.subtitle }], 18);
-    merges.push('A' + r1 + ':H' + r1, 'A' + r2 + ':H' + r2, 'A' + r3 + ':H' + r3);
+    const r2 = addRow([{ v: 'Поставщик: ' + (c.name || '—') + (c.inn ? ', ИНН ' + c.inn : '') + (c.kpp ? ', КПП ' + c.kpp : '') + (c.address ? ', ' + c.address : '') + (c.phone ? ', тел. ' + c.phone : ''), s: S.subtitle }], 18);
+    const r3 = addRow([{ v: 'Покупатель: ' + (inv.customer || '—') + (inv.customerInn ? ', ИНН ' + inv.customerInn : '') + (inv.customerKpp ? ', КПП ' + inv.customerKpp : '') + (inv.customerAddress ? ', ' + inv.customerAddress : ''), s: S.subtitle }], 18);
+    const r4 = addRow([{ v: (c.bank ? 'Банк: ' + c.bank + '. ' : '') + (c.bik ? 'БИК ' + c.bik + '. ' : '') + (c.account ? 'Р/с ' + c.account + '. ' : '') + (c.corrAccount ? 'К/с ' + c.corrAccount : ''), s: S.subtitle }], 16);
+    merges.push('A' + r1 + ':F' + r1, 'A' + r2 + ':F' + r2, 'A' + r3 + ':F' + r3, 'A' + r4 + ':F' + r4);
     addRow([]);
 
-    addRow(['№', 'Наименование', 'Ед.', 'Кол-во', 'Цена затрат', 'Сумма затрат', 'Цена с услугами', 'Сумма с услугами'].map(function (h) {
+    addRow(['№', 'Наименование товара (работ, услуг)', 'Ед.', 'Кол-во', 'Цена, \u20bd', 'Сумма, \u20bd'].map(function (h) {
       return { v: h, s: S.header };
     }), 30);
 
-    inv.lines.forEach(function (l, i) {
+    inv.lines.forEach(function (l) {
       addRow([
-        { v: i + 1, s: S.center },
-        { v: l.name, s: S.text },
+        { v: l.number || '', s: S.center },
+        { v: (l.level > 1 ? '    ' : '') + l.name, s: l.isGroup ? S.totalLabel : S.text },
         { v: l.unit, s: S.center },
         { v: roundQty(l.qty, l.unit), s: S.qty },
-        { v: round2(l.cost), s: S.money },
-        { v: round2(l.sumCost), s: S.money },
-        { v: round2(l.sale), s: S.money },
-        { v: round2(l.sumSale), s: S.money },
+        { v: l.isGroup ? '' : round2(l.sale), s: S.money },
+        { v: l.isGroup ? '' : round2(l.sumSale), s: S.money },
       ]);
     });
 
     addRow([]);
 
     const cr = addRow([
-      { v: 'Итого затрат', s: S.labelRight }, null, null, null, null, null, null,
-      { v: round2(inv.totalCost), s: S.moneyBold },
+      { v: 'Итого', s: S.labelRight }, null, null, null, null,
+      { v: round2(inv.totalSale), s: S.moneyBold },
     ], 20);
-    merges.push('A' + cr + ':G' + cr);
+    merges.push('A' + cr + ':E' + cr);
 
-    const mr = addRow([
-      { v: 'Стоимость услуг', s: S.labelRight }, null, null, null, null, null, null,
-      { v: round2(inv.totalSale - inv.totalCost), s: S.moneyBold },
+    const vat = toNum(inv.vat);
+    const vatAmount = toNum(inv.vatAmount);
+    const totalWithVat = toNum(inv.totalWithVat) || (toNum(inv.totalSale) + vatAmount);
+    const vr = addRow([
+      { v: vat > 0 ? 'НДС ' + fmtPct(vat) + '%' : 'НДС', s: S.labelRight }, null, null, null, null,
+      { v: vat > 0 ? round2(vatAmount) : 'Без НДС', s: S.moneyBold },
     ], 20);
-    merges.push('A' + mr + ':G' + mr);
+    merges.push('A' + vr + ':E' + vr);
 
     const tr = addRow([
-      { v: 'Всего к оплате', s: S.labelBig }, null, null, null, null, null, null,
-      { v: round2(inv.totalSale), s: S.moneyBig },
+      { v: 'Всего к оплате', s: S.labelBig }, null, null, null, null,
+      { v: round2(totalWithVat), s: S.moneyBig },
     ], 26);
-    merges.push('A' + tr + ':G' + tr);
+    merges.push('A' + tr + ':E' + tr);
 
-    const nr = addRow([{ v: 'Всего наименований: ' + inv.lines.length + '.', s: S.subtitle }], 18);
-    merges.push('A' + nr + ':H' + nr);
+    const wr = addRow([{ v: 'Сумма прописью: ' + amountInWords(totalWithVat), s: S.subtitle }], 18);
+    merges.push('A' + wr + ':F' + wr);
+
+    const nr = addRow([{ v: 'Всего наименований: ' + (inv.positions != null ? inv.positions : inv.lines.filter(function (l) { return !l.isGroup; }).length) + '.', s: S.subtitle }], 18);
+    merges.push('A' + nr + ':F' + nr);
 
     const safeNumber = String(inv.number || '').replace(/[\\/:*?"<>|]/g, '-').trim() || 'без-номера';
     const bytes = XLSX.build({
       sheets: [{
         name: 'Счёт ' + String(inv.number || '').slice(0, 20),
-        cols: [5, 40, 8, 10, 13, 14, 14, 15],
+        cols: [8, 42, 8, 10, 16, 18],
         rows: rows,
         heights: heights,
         merges: merges,
+        freeze: 5,
       }],
     });
     downloadXlsx(bytes, 'Счёт_' + safeNumber + '_' + inv.date + '.xlsx');
@@ -3140,7 +3961,7 @@ function downloadXlsx(bytes, filename) {
       const name = String(row[cols.name] == null ? '' : row[cols.name]).trim();
       if (!name) continue;
       if (/^(итого|всего)\b/i.test(name)) continue;
-      const unit = (cols.unit >= 0 ? String(row[cols.unit] == null ? '' : row[cols.unit]).trim() : '') || 'шт';
+      const unit = normalizeUnit(cols.unit >= 0 ? String(row[cols.unit] == null ? '' : row[cols.unit]).trim() : 'шт');
       items.push({
         id: uid(),
         name: name,
@@ -3359,14 +4180,28 @@ function downloadXlsx(bytes, filename) {
       '<label class="field"><span>Название организации</span><input name="name" autocomplete="off" placeholder="ООО «Ромашка»" value="' + esc(c.name) + '"></label>' +
       '<div class="form-row">' +
       '<label class="field"><span>ИНН</span><input name="inn" inputmode="numeric" maxlength="12" autocomplete="off" value="' + esc(c.inn) + '"></label>' +
-      '<label class="field"><span>Телефон</span><input name="phone" autocomplete="off" value="' + esc(c.phone) + '"></label>' +
+      '<label class="field"><span>КПП</span><input name="kpp" inputmode="numeric" maxlength="9" autocomplete="off" value="' + esc(c.kpp) + '"></label>' +
       '</div>' +
       '<label class="field"><span>Адрес</span><input name="address" autocomplete="off" value="' + esc(c.address) + '"></label>' +
+      '<label class="field"><span>Телефон</span><input name="phone" autocomplete="off" value="' + esc(c.phone) + '"></label>' +
+      '<label class="field"><span>Банк</span><input name="bank" autocomplete="off" placeholder="Наименование банка" value="' + esc(c.bank) + '"></label>' +
+      '<div class="form-row">' +
+      '<label class="field"><span>БИК</span><input name="bik" inputmode="numeric" maxlength="9" autocomplete="off" value="' + esc(c.bik) + '"></label>' +
+      '<label class="field"><span>Расчётный счёт</span><input name="account" inputmode="numeric" maxlength="20" autocomplete="off" value="' + esc(c.account) + '"></label>' +
+      '</div>' +
+      '<label class="field"><span>Корр. счёт</span><input name="corrAccount" inputmode="numeric" maxlength="20" autocomplete="off" value="' + esc(c.corrAccount) + '"></label>' +
       '<div class="form-row">' +
       '<label class="field"><span>Руководитель</span><input name="director" autocomplete="off" placeholder="Иванов И. И." value="' + esc(c.director) + '"></label>' +
       '<label class="field"><span>Бухгалтер</span><input name="accountant" autocomplete="off" placeholder="Петрова А. С." value="' + esc(c.accountant) + '"></label>' +
       '</div>' +
-      '<label class="field"><span>Стоимость услуг по умолчанию, % от затрат</span><input name="markup" type="number" min="0" max="1000" step="any" value="' + esc(state.settings.markup) + '"></label>' +
+      '<div class="form-row">' +
+      '<label class="field"><span>Стоимость услуг по умолчанию, %</span><input name="markup" type="number" min="0" max="1000" step="any" value="' + esc(state.settings.markup) + '"></label>' +
+      '<label class="field"><span>НДС по умолчанию</span><select name="vat">' +
+      '<option value="0"' + (toNum(state.settings.vat) === 0 ? ' selected' : '') + '>Без НДС</option>' +
+      '<option value="20"' + (toNum(state.settings.vat) === 20 ? ' selected' : '') + '>НДС 20%</option>' +
+      '<option value="10"' + (toNum(state.settings.vat) === 10 ? ' selected' : '') + '>НДС 10%</option>' +
+      '</select></label>' +
+      '</div>' +
       '<div class="modal-actions"><button type="button" class="btn" data-close>Отмена</button>' +
       '<button type="submit" class="btn primary">Сохранить</button></div>' +
       '</form>' +
@@ -3390,12 +4225,18 @@ function downloadXlsx(bytes, filename) {
             state.company = {
               name: form.elements.name.value.trim(),
               inn: form.elements.inn.value.trim(),
+              kpp: form.elements.kpp.value.trim(),
               address: form.elements.address.value.trim(),
               phone: form.elements.phone.value.trim(),
+              bank: form.elements.bank.value.trim(),
+              bik: form.elements.bik.value.trim(),
+              account: form.elements.account.value.trim(),
+              corrAccount: form.elements.corrAccount.value.trim(),
               director: form.elements.director.value.trim(),
               accountant: form.elements.accountant.value.trim(),
             };
             state.settings.markup = Math.max(0, toNum(form.elements.markup.value));
+            state.settings.vat = Math.max(0, toNum(form.elements.vat.value));
             saveState();
             close();
             renderApp();
@@ -3414,6 +4255,7 @@ function downloadXlsx(bytes, filename) {
               settings: state.settings,
               items: state.items,
               catalog: state.catalog,
+              products: state.products,
               invoices: state.invoices,
             }, null, 2);
             const blob = new Blob([payload], { type: 'application/json' });
@@ -3749,6 +4591,7 @@ function downloadXlsx(bytes, filename) {
       settings: state.settings,
       items: state.items,
       catalog: state.catalog,
+      products: state.products,
       invoices: state.invoices,
     };
   }
@@ -4100,19 +4943,31 @@ function downloadXlsx(bytes, filename) {
       const cost = round2(item.price);
       const sale = round2(cost * (1 + markup / 100));
       return {
-        itemId: item.id, name: item.name, sku: item.sku, unit: item.unit, qty: qty,
+        kind: 'item', itemId: item.id, isGroup: false, countable: true, level: 1,
+        name: item.name, sku: item.sku, unit: item.unit, qty: qty,
         cost: cost, sale: sale, sumCost: round2(cost * qty), sumSale: round2(sale * qty),
       };
     });
+    let n = 0;
+    lines.forEach(function (l) { l.number = String(++n); });
+    const totalCost = round2(lines.reduce(function (s, l) { return s + l.sumCost; }, 0));
+    const totalSale = round2(lines.reduce(function (s, l) { return s + l.sumSale; }, 0));
     return {
       id: uid(),
       number: String(number),
       date: isoDaysAgo(days),
       customer: customer,
+      customerInn: '7701234567',
+      customerKpp: '770101001',
+      customerAddress: 'г. Москва, ул. Заказчика, д. 1',
       markup: markup,
+      vat: 0,
+      vatAmount: 0,
+      totalWithVat: totalSale,
       lines: lines,
-      totalCost: round2(lines.reduce(function (s, l) { return s + l.sumCost; }, 0)),
-      totalSale: round2(lines.reduce(function (s, l) { return s + l.sumSale; }, 0)),
+      positions: lines.length,
+      totalCost: totalCost,
+      totalSale: totalSale,
       deducted: false,
       createdAt: new Date().toISOString(),
     };
@@ -4123,8 +4978,13 @@ function downloadXlsx(bytes, filename) {
     s.company = {
       name: 'ООО «ЭлектроМонтажСервис»',
       inn: '7712345678',
+      kpp: '771201001',
       address: 'г. Москва, ул. Строителей, д. 12, оф. 4',
       phone: '+7 (495) 123-45-67',
+      bank: 'ПАО «Сбербанк», г. Москва',
+      bik: '044525225',
+      account: '40702810400000000001',
+      corrAccount: '30101810400000000225',
       director: 'Иванов И. И.',
       accountant: 'Петрова А. С.',
     };
@@ -4132,17 +4992,31 @@ function downloadXlsx(bytes, filename) {
       return { id: uid(), name: name, sku: sku, unit: unit, price: price, qty: qty };
     };
     s.items = [
-      mk('Кабель ВВГнг(А)-LS 3×2,5', 'ВВГ-3х2.5', 'м', 62.5, 350),
+      mk('Кабель ВВГнг(А)-LS 3×2,5', 'ВВГ-3х2.5', 'метр', 62.5, 350),
       mk('Автоматический выключатель IEK C16 1P', 'BA47-16', 'шт', 245, 48),
       mk('Розетка Schneider AtlasDesign, белая', 'ATN000111', 'шт', 310, 60),
       mk('Светильник светодиодный 36 Вт IP65', 'LED-36-IP65', 'шт', 1890, 7),
-      mk('Гофра ПВХ 20 мм с зондом', 'GF-20', 'м', 18.9, 500),
+      mk('Гофра ПВХ 20 мм с зондом', 'GF-20', 'метр', 18.9, 500),
       mk('Подрозетник бетонный 68×42', 'PZ-68', 'шт', 42, 120),
       mk('Щиток навесной 12 модулей', 'SH-12', 'шт', 1250, 8),
       mk('Саморез 3,5×25, упаковка 100 шт', 'SAM-35', 'упак', 95, 75),
-      mk('Труба металлическая ДКС 25 мм', 'TR-25', 'м', 76.4, 210),
+      mk('Труба металлическая ДКС 25 мм', 'TR-25', 'метр', 76.4, 210),
       mk('Монтажная коробка 100×100', 'MK-100', 'шт', 58, 0),
+      mk('Монтаж и подключение', 'SRV-01', 'услуга', 1500, 0),
     ];
+
+    s.products = [{
+      id: uid(),
+      name: 'Комплект подключения',
+      sku: 'KIT-01',
+      unit: 'компл',
+      components: [
+        { itemId: s.items[0].id, qty: 2 },
+        { itemId: s.items[4].id, qty: 2 },
+        { itemId: s.items[9].id, qty: 1 },
+        { itemId: s.items[10].id, qty: 1 },
+      ],
+    }];
 
     s.catalog = s.items.map(function (it) {
       return { id: uid(), name: it.name, sku: it.sku, price: it.price };
@@ -4156,7 +5030,7 @@ function downloadXlsx(bytes, filename) {
       makeDemoInvoice(s.items, [[s.items[0], 120], [s.items[4], 200], [s.items[8], 40]], 1, 9, 'ООО «СтройГарант»', 100),
       makeDemoInvoice(s.items, [[s.items[1], 12], [s.items[2], 20], [s.items[3], 4]], 2, 3, 'ИП Сергеев А. В.', 100),
     ];
-    s.settings = { markup: 100, nextNumber: 3 };
+    s.settings = { markup: 100, nextNumber: 3, vat: 0, hiddenTabs: [] };
     return s;
   }
 
@@ -4180,10 +5054,88 @@ function downloadXlsx(bytes, filename) {
 
   /* ------------------------------ shell ------------------------------ */
 
+  function visibleTabs() {
+    if (!state || !state.settings) return TABS.slice();
+    const hidden = state.settings.hiddenTabs || [];
+    return TABS.filter(function (t) { return hidden.indexOf(t.id) === -1; });
+  }
+
+  function ensureVisibleTab() {
+    const visible = visibleTabs();
+    if (!visible.length) {
+      if (state && state.settings) state.settings.hiddenTabs = [];
+      return;
+    }
+    if (!visible.some(function (t) { return t.id === ui.tab; })) {
+      ui.tab = visible[0].id;
+    }
+  }
+
+  function renderSidebar() {
+    const nav = $('#side-nav');
+    if (!nav) return;
+    const visible = visibleTabs();
+    nav.innerHTML = visible.map(function (t) {
+      return '<button type="button" class="side-item' + (ui.tab === t.id ? ' active' : '') + '" data-tab="' + t.id + '">' +
+        icon(t.icon, 18) + '<span>' + esc(t.label) + '</span></button>';
+    }).join('');
+    const sectionsBtn = $('#btn-sections');
+    if (sectionsBtn) sectionsBtn.innerHTML = icon('settings', 15) + '<span>Настроить разделы</span>';
+  }
+
+  function setSidebar(open) {
+    ui.sidebarOpen = !!open;
+    const mobile = window.innerWidth <= 900;
+    document.body.classList.toggle('sidebar-open', mobile && ui.sidebarOpen);
+    document.body.classList.toggle('sidebar-collapsed', !mobile && !ui.sidebarOpen);
+    const btn = $('#btn-menu');
+    if (btn) {
+      btn.innerHTML = icon(ui.sidebarOpen ? 'x' : 'menu', 19);
+      btn.setAttribute('aria-expanded', ui.sidebarOpen ? 'true' : 'false');
+      btn.title = ui.sidebarOpen ? 'Скрыть разделы' : 'Показать разделы';
+    }
+  }
+
+  function openSectionsModal() {
+    const hidden = (state.settings.hiddenTabs || []);
+    showModal(
+      '<form id="sections-form">' +
+      '<div class="modal-head"><h3>Разделы</h3><button type="button" class="icon-btn" data-close>' + icon('x') + '</button></div>' +
+      '<p class="modal-sub">Отметьте разделы, которые показывать в боковом меню. Скрытые можно вернуть здесь же.</p>' +
+      '<div class="sections-list">' +
+      TABS.map(function (t) {
+        return '<label class="section-row"><input type="checkbox" name="tab" value="' + t.id + '"' + (hidden.indexOf(t.id) === -1 ? ' checked' : '') + '>' +
+          icon(t.icon, 18) + '<span>' + esc(t.label) + '</span></label>';
+      }).join('') +
+      '</div>' +
+      '<div class="hint" style="margin-top:10px">Должен остаться хотя бы один раздел.</div>' +
+      '<div class="modal-actions"><button type="button" class="btn" data-close>Отмена</button>' +
+      '<button type="submit" class="btn primary">Сохранить</button></div></form>',
+      {
+        onMount: function (modal, close) {
+          const form = modal.querySelector('#sections-form');
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const checked = Array.from(form.querySelectorAll('input[name="tab"]:checked')).map(function (cb) { return cb.value; });
+            if (!checked.length) {
+              toast('Оставьте хотя бы один раздел', 'error');
+              return;
+            }
+            state.settings.hiddenTabs = TABS.filter(function (t) { return checked.indexOf(t.id) === -1; }).map(function (t) { return t.id; });
+            ensureVisibleTab();
+            saveState();
+            close();
+            renderApp();
+            toast('Разделы обновлены');
+          });
+        },
+      }
+    );
+  }
+
   function renderApp() {
-    $$('#tabs .tab').forEach(function (btn) {
-      btn.classList.toggle('active', btn.dataset.tab === ui.tab);
-    });
+    ensureVisibleTab();
+    renderSidebar();
     const view = $('#view');
     view.className = 'app-main';
     updateCloudBadge();
@@ -4196,6 +5148,7 @@ function downloadXlsx(bytes, filename) {
       if (ui.tab === 'items') renderItems(body);
       else if (ui.tab === 'catalog') renderCatalog(body);
       else if (ui.tab === 'stock') renderStock(body);
+      else if (ui.tab === 'products') renderProducts(body);
       else renderInvoices(body);
       return;
     }
@@ -4203,6 +5156,7 @@ function downloadXlsx(bytes, filename) {
     if (ui.tab === 'items') renderItems(view);
     else if (ui.tab === 'catalog') renderCatalog(view);
     else if (ui.tab === 'stock') renderStock(view);
+    else if (ui.tab === 'products') renderProducts(view);
     else renderInvoices(view);
   }
 
@@ -4223,13 +5177,41 @@ function downloadXlsx(bytes, filename) {
     $('#btn-settings').innerHTML = icon('settings', 19);
     $('#btn-settings').addEventListener('click', openSettings);
 
-    $$('#tabs .tab').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (ui.tab === btn.dataset.tab) return;
-        ui.tab = btn.dataset.tab;
-        renderApp();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    const sidebarClose = $('#btn-sidebar-close');
+    if (sidebarClose) {
+      sidebarClose.innerHTML = icon('x', 17);
+      sidebarClose.addEventListener('click', function () { setSidebar(false); });
+    }
+    const menuBtn = $('#btn-menu');
+    if (menuBtn) menuBtn.addEventListener('click', function () { setSidebar(!ui.sidebarOpen); });
+    const sectionsBtn = $('#btn-sections');
+    if (sectionsBtn) sectionsBtn.addEventListener('click', openSectionsModal);
+    const sideNav = $('#side-nav');
+    if (sideNav) {
+      sideNav.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        if (ui.tab !== btn.dataset.tab) {
+          ui.tab = btn.dataset.tab;
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (window.innerWidth <= 900) setSidebar(false);
       });
+    }
+    const backdrop = $('#sidebar-backdrop');
+    if (backdrop) backdrop.addEventListener('click', function () { setSidebar(false); });
+
+    ui.sidebarOpen = window.innerWidth > 900;
+    setSidebar(ui.sidebarOpen);
+    let wasMobile = window.innerWidth <= 900;
+    window.addEventListener('resize', function () {
+      const mobile = window.innerWidth <= 900;
+      if (mobile !== wasMobile) {
+        wasMobile = mobile;
+        ui.sidebarOpen = !mobile;
+        setSidebar(ui.sidebarOpen);
+      }
     });
 
     renderApp();
