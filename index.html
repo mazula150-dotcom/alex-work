@@ -2462,12 +2462,380 @@ function downloadXlsx(bytes, filename) {
     return round2(productCost(product) * (1 + Math.max(0, toNum(markup)) / 100));
   }
 
+  function productFindItem(sku, name) {
+    const s = String(sku || '').trim().toLowerCase();
+    const n = String(name || '').trim().toLowerCase();
+    if (s) {
+      const bySku = state.items.find(function (it) { return String(it.sku || '').trim().toLowerCase() === s; });
+      if (bySku) return bySku;
+    }
+    if (n) {
+      return state.items.find(function (it) { return String(it.name || '').trim().toLowerCase() === n; }) || null;
+    }
+    return null;
+  }
+
+  function productFindCatalogItem(sku, name) {
+    const s = String(sku || '').trim().toLowerCase();
+    const n = String(name || '').trim().toLowerCase();
+    if (s) {
+      const bySku = state.catalog.find(function (c) { return String(c.sku || '').trim().toLowerCase() === s; });
+      if (bySku) return bySku;
+    }
+    if (n) {
+      return state.catalog.find(function (c) { return String(c.name || '').trim().toLowerCase() === n; }) || null;
+    }
+    return null;
+  }
+
+  function productExportRows() {
+    const rows = [['Наименование изделия', 'Артикул изделия', 'Ед. изм.', 'Комплектующая', 'Артикул комплектующей', 'Количество'].map(function (h) {
+      return { v: h, s: S.header };
+    })];
+    state.products.forEach(function (p) {
+      const comps = productComponentRows(p);
+      const unit = normalizeUnit(p.unit || 'компл');
+      if (!comps.length) {
+        rows.push([{ v: p.name, s: S.text }, { v: p.sku || '', s: S.text }, { v: unit, s: S.center }, { v: '', s: S.text }, { v: '', s: S.text }, { v: '', s: S.center }]);
+        return;
+      }
+      comps.forEach(function (c) {
+        rows.push([
+          { v: p.name, s: S.text },
+          { v: p.sku || '', s: S.text },
+          { v: unit, s: S.center },
+          { v: c.item.name, s: S.text },
+          { v: c.item.sku || '', s: S.text },
+          { v: roundQty(c.qty, c.item.unit), s: S.qty },
+        ]);
+      });
+    });
+    return rows;
+  }
+
+  function exportProducts() {
+    if (!state.products.length) {
+      toast('Изделий нет — выгружать нечего', 'error');
+      return;
+    }
+    const bytes = XLSX.build({
+      sheets: [{
+        name: 'Изделия',
+        cols: [46, 18, 10, 44, 22, 12],
+        rows: productExportRows(),
+        heights: [30],
+        freeze: 1,
+      }],
+    });
+    downloadXlsx(bytes, 'Изделия_' + todayISO() + '.xlsx');
+    toast('Изделия выгружены в Excel');
+  }
+
+  function downloadProductTemplate() {
+    const samples = state.items.slice(0, 2);
+    const one = samples[0] || { name: 'Комплектующая 1', sku: 'KOMP-001', unit: 'шт' };
+    const two = samples[1] || { name: 'Комплектующая 2', sku: 'KOMP-002', unit: 'шт' };
+    const rows = [
+      ['Наименование изделия', 'Артикул изделия', 'Ед. изм.', 'Комплектующая', 'Артикул комплектующей', 'Количество'].map(function (h) {
+        return { v: h, s: S.header };
+      }),
+      [{ v: 'Пример изделия', s: S.text }, { v: 'IZD-001', s: S.text }, { v: 'шт', s: S.center },
+        { v: one.name, s: S.text }, { v: one.sku || '', s: S.text }, { v: 1, s: S.qty }],
+      [{ v: 'Пример изделия', s: S.text }, { v: 'IZD-001', s: S.text }, { v: 'шт', s: S.center },
+        { v: two.name, s: S.text }, { v: two.sku || '', s: S.text }, { v: 2, s: S.qty }],
+    ];
+    const bytes = XLSX.build({
+      sheets: [{
+        name: 'Изделия',
+        cols: [46, 18, 10, 44, 22, 12],
+        rows: rows,
+        heights: [30],
+        freeze: 1,
+      }],
+    });
+    downloadXlsx(bytes, 'Шаблон_изделий.xlsx');
+    toast('Шаблон скачан');
+  }
+
+  function productRowsToImport(rows) {
+    const norm = function (value) {
+      return String(value == null ? '' : value)
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase()
+        .replace(/ё/g, 'е');
+    };
+
+    let headerRow = -1;
+    let cols = null;
+    for (let i = 0; i < Math.min(rows.length, 40); i++) {
+      const texts = Array.from(rows[i] || [], norm);
+      const productName = texts.findIndex(function (t) {
+        return t.indexOf('наименование изделия') === 0 || t === 'изделие' || t === 'название изделия' ||
+          (t.indexOf('наименование') === 0 && t.indexOf('комплект') === -1 && t.indexOf('состав') === -1);
+      });
+      const componentName = texts.findIndex(function (t) {
+        return t.indexOf('комплектующ') === 0 || t.indexOf('компонент') === 0 || t === 'состав' || t === 'состав изделия';
+      });
+      if (productName === -1 || componentName === -1) continue;
+      const articleCols = texts.map(function (t, idx) {
+        return (t.indexOf('артикул') === 0 || t === 'sku' || t === 'код') ? idx : -1;
+      }).filter(function (idx) { return idx !== -1; });
+      const unitCol = texts.findIndex(function (t) { return t.indexOf('ед') === 0 || t.indexOf('единиц') === 0 || t === 'unit'; });
+      const qtyCol = texts.findIndex(function (t) { return t.indexOf('колич') === 0 || t.indexOf('кол-во') === 0 || t === 'qty'; });
+      headerRow = i;
+      cols = {
+        productName: productName,
+        productSku: articleCols.length ? articleCols[0] : -1,
+        unit: unitCol,
+        componentName: componentName,
+        componentSku: articleCols.length > 1 ? articleCols[1] : -1,
+        qty: qtyCol,
+      };
+      break;
+    }
+
+    if (!cols) {
+      throw new Error('Не найдены колонки «Наименование изделия» и «Комплектующая». Скачайте шаблон и заполните его.');
+    }
+
+    const map = new Map();
+    let unresolved = 0;
+    let catalogMatches = 0;
+    let current = null;
+
+    for (let r = headerRow + 1; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const cell = function (idx) { return idx >= 0 ? String(row[idx] == null ? '' : row[idx]).trim() : ''; };
+      let pname = cell(cols.productName);
+      let psku = cell(cols.productSku);
+      let unit = cell(cols.unit);
+      const cname = cell(cols.componentName);
+      const csku = cell(cols.componentSku);
+      if (!cname && !csku) continue;
+
+      if (pname || psku) {
+        current = { name: pname || psku, sku: psku, unit: unit || 'компл' };
+      } else if (current) {
+        pname = current.name;
+        psku = current.sku;
+        unit = unit || current.unit;
+      } else {
+        continue;
+      }
+
+      const key = String(psku || pname).trim().toLowerCase();
+      let product = map.get(key);
+      if (!product) {
+        product = { name: pname || psku, sku: psku, unit: normalizeUnit(unit || 'компл'), components: [] };
+        map.set(key, product);
+      } else if (pname) {
+        product.name = pname;
+      }
+      if (unit) product.unit = normalizeUnit(unit);
+
+      const qtyRaw = cell(cols.qty);
+      let qty = toNum(qtyRaw);
+      if (!Number.isFinite(qty) || qty <= 0) qty = 1;
+      const item = productFindItem(csku, cname);
+      if (!item) {
+        unresolved++;
+        if (productFindCatalogItem(csku, cname)) catalogMatches++;
+      }
+      product.components.push({
+        itemId: item ? item.id : null,
+        name: cname || (item ? item.name : ''),
+        sku: csku || (item ? item.sku : ''),
+        qty: roundQty(qty, item ? item.unit : 'шт'),
+      });
+    }
+
+    const products = Array.from(map.values()).filter(function (p) { return p.components.length > 0; });
+    const componentCount = products.reduce(function (sum, p) { return sum + p.components.length; }, 0);
+    return { products: products, componentCount: componentCount, unresolved: unresolved, catalogMatches: catalogMatches };
+  }
+
+  async function parseProductImportFile(file) {
+    if (!file) throw new Error('Файл не выбран');
+    if (file.size > 20 * 1024 * 1024) throw new Error('Файл слишком большой (максимум 20 МБ)');
+    const name = String(file.name || '').toLowerCase();
+    let rows;
+    if (name.slice(-5) === '.xlsx' || name.slice(-5) === '.xlsm') {
+      rows = await readXlsxRows(new Uint8Array(await file.arrayBuffer()));
+    } else if (name.slice(-4) === '.csv' || name.slice(-4) === '.txt') {
+      rows = await readCsvRows(file);
+    } else {
+      throw new Error('Поддерживаются файлы .xlsx и .csv');
+    }
+    const parsed = productRowsToImport(rows);
+    if (!parsed.products.length) throw new Error('В файле не найдено ни одного изделия с комплектующими');
+    return parsed;
+  }
+
+  function openProductImportModal() {
+    showModal(
+      '<div class="modal-head"><h3>Импорт изделий</h3>' +
+      '<button type="button" class="icon-btn" data-close>' + icon('x') + '</button></div>' +
+      '<p class="modal-sub">Excel (.xlsx) или CSV. Одна строка — одна комплектующая; изделие повторяется в каждой строке. ' +
+      'Если комплектующей нет в номенклатуре, она будет добавлена из каталога с нулевым остатком.</p>' +
+      '<div class="import-pick" id="product-drop-zone">' +
+      '<button type="button" class="btn" id="product-pick-file">' + icon('upload') + '<span>Выбрать файл</span></button>' +
+      '<span class="muted" id="product-file-label">или перетащите файл сюда</span>' +
+      '<input type="file" id="product-import-file" accept=".xlsx,.csv,text/csv" hidden>' +
+      '</div>' +
+      '<div class="import-template"><button type="button" class="link" id="product-dl-template">Скачать шаблон Excel</button>' +
+      '<span class="muted"> — с готовыми колонками</span></div>' +
+      '<div id="product-import-result"></div>' +
+      '<div id="product-import-modes" style="display:none;gap:8px;margin-top:12px">' +
+      '<label class="check"><input type="radio" name="product-import-mode" value="append" checked><span>Добавить к изделиям</span></label>' +
+      '<label class="check"><input type="radio" name="product-import-mode" value="replace"><span>Заменить изделия</span></label>' +
+      '</div>' +
+      '<div class="modal-actions">' +
+      '<button type="button" class="btn" data-close>Отмена</button>' +
+      '<button type="button" class="btn primary" id="product-do-import" disabled>Импортировать</button>' +
+      '</div>',
+      {
+        onMount: function (modal, close) {
+          const fileInput = modal.querySelector('#product-import-file');
+          const fileLabel = modal.querySelector('#product-file-label');
+          const result = modal.querySelector('#product-import-result');
+          const modes = modal.querySelector('#product-import-modes');
+          const importBtn = modal.querySelector('#product-do-import');
+          const dropZone = modal.querySelector('#product-drop-zone');
+          let parsed = null;
+
+          const reset = function () {
+            parsed = null;
+            importBtn.disabled = true;
+            modes.style.display = 'none';
+          };
+
+          const handleFile = async function (file) {
+            if (!file) return;
+            reset();
+            fileLabel.textContent = file.name;
+            result.innerHTML = '<div class="hint">Читаю файл…</div>';
+            try {
+              parsed = await parseProductImportFile(file);
+              result.innerHTML = '<div class="import-ok">' + icon('check', 15) +
+                'Найдено изделий: <b>' + parsed.products.length + '</b>, комплектующих: <b>' + parsed.componentCount + '</b></div>' +
+                (parsed.unresolved
+                  ? '<div class="import-error">' + icon('alert', 15) + '<div>Нет в номенклатуре: ' + parsed.unresolved +
+                    '. Из них есть в каталоге: ' + parsed.catalogMatches + ' — будут добавлены с нулевым остатком; остальные будут пропущены.</div></div>'
+                  : '') +
+                '<div class="import-list">' + parsed.products.slice(0, 6).map(function (p) {
+                  return '<div>' + esc(p.name) + ' <span class="muted">· ' + p.components.length + ' поз.</span></div>';
+                }).join('') + (parsed.products.length > 6 ? '<div class="muted">…и ещё ' + (parsed.products.length - 6) + '</div>' : '') + '</div>';
+              modes.style.display = 'grid';
+              importBtn.disabled = false;
+            } catch (err) {
+              parsed = null;
+              result.innerHTML = '<div class="import-error">' + icon('alert', 15) + '<div>' +
+                esc(err && err.message ? err.message : 'Не удалось прочитать файл') + '</div></div>';
+            }
+          };
+
+          modal.querySelector('#product-pick-file').addEventListener('click', function () { fileInput.click(); });
+          fileInput.addEventListener('change', function () { handleFile(fileInput.files && fileInput.files[0]); });
+          ['dragenter', 'dragover'].forEach(function (ev) {
+            dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.add('drag'); });
+          });
+          ['dragleave', 'drop'].forEach(function (ev) {
+            dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.remove('drag'); });
+          });
+          dropZone.addEventListener('drop', function (e) {
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) handleFile(file);
+          });
+          modal.querySelector('#product-dl-template').addEventListener('click', downloadProductTemplate);
+
+          importBtn.addEventListener('click', function () {
+            if (!parsed) return;
+            const modeInput = modal.querySelector('input[name="product-import-mode"]:checked');
+            const mode = modeInput ? modeInput.value : 'append';
+            if (mode === 'replace' && !window.confirm('Заменить все изделия? Текущие изделия будут удалены, номенклатура и счета сохранятся.')) {
+              return;
+            }
+
+            let addedItems = 0;
+            let missing = 0;
+            const imported = [];
+            parsed.products.forEach(function (p) {
+              const comps = [];
+              p.components.forEach(function (c) {
+                let item = c.itemId ? state.items.find(function (it) { return it.id === c.itemId; }) : null;
+                if (!item) item = productFindItem(c.sku, c.name);
+                if (!item) {
+                  const cat = productFindCatalogItem(c.sku, c.name);
+                  if (cat) {
+                    item = { id: uid(), name: cat.name, sku: cat.sku, unit: 'шт', price: round2(cat.price), qty: 0 };
+                    state.items.push(item);
+                    addedItems++;
+                  }
+                }
+                if (!item) { missing++; return; }
+                const existing = comps.find(function (x) { return x.itemId === item.id; });
+                if (existing) existing.qty = roundQty(existing.qty + c.qty, item.unit);
+                else comps.push({ itemId: item.id, qty: roundQty(c.qty, item.unit) });
+              });
+              if (!comps.length) return;
+              imported.push({
+                id: uid(),
+                name: p.name,
+                sku: p.sku || '',
+                unit: normalizeUnit(p.unit || 'компл'),
+                components: comps,
+              });
+            });
+
+            if (!imported.length) {
+              result.innerHTML = '<div class="import-error">' + icon('alert', 15) +
+                '<div>Не удалось импортировать ни одного изделия: комплектующие не найдены.</div></div>';
+              return;
+            }
+
+            if (mode === 'replace') {
+              state.products = imported;
+            } else {
+              imported.forEach(function (p) {
+                const key = String(p.sku || p.name).trim().toLowerCase();
+                const existing = state.products.find(function (x) {
+                  return String(x.sku || x.name).trim().toLowerCase() === key;
+                });
+                if (existing) {
+                  existing.name = p.name;
+                  if (p.sku) existing.sku = p.sku;
+                  existing.unit = p.unit;
+                  existing.components = p.components;
+                } else {
+                  state.products.push(p);
+                }
+              });
+            }
+
+            saveState();
+            close();
+            renderApp();
+            let msg = 'Импортировано изделий: ' + imported.length;
+            if (addedItems) msg += ', добавлено в номенклатуру: ' + addedItems;
+            if (missing) msg += ', не найдено комплектующих: ' + missing;
+            toast(msg, missing ? 'error' : 'ok');
+          });
+        },
+      }
+    );
+  }
+
   function renderProducts(view) {
     view.innerHTML =
       '<div class="tab-page">' +
       '<div class="page-head">' +
       '<div class="page-title"><h2>Изделия</h2><p>Сборки из комплектующих: рукава, фитинги, услуги. Изделие можно выбрать в счёте.</p></div>' +
-      '<div class="head-actions"><button class="btn primary" data-act="add-product">' + icon('plus') + '<span>Добавить изделие</span></button></div>' +
+      '<div class="head-actions">' +
+      '<button class="btn" data-act="import-products">' + icon('upload') + '<span>Импорт</span></button>' +
+      '<button class="btn" data-act="export-products">' + icon('download') + '<span>В Excel</span></button>' +
+      '<button class="btn primary" data-act="add-product">' + icon('plus') + '<span>Добавить изделие</span></button>' +
+      '</div>' +
       '</div>' +
       '<div class="kpis" id="products-kpis"></div>' +
       '<section class="card">' +
@@ -2493,6 +2861,8 @@ function downloadXlsx(bytes, filename) {
       if (!btn) return;
       const act = btn.dataset.act;
       if (act === 'add-product') openProductModal(null, {});
+      else if (act === 'import-products') openProductImportModal();
+      else if (act === 'export-products') exportProducts();
       else if (act === 'edit-product') openProductModal(btn.dataset.id, {});
       else if (act === 'copy-product') {
         const product = state.products.find(function (p) { return p.id === btn.dataset.id; });
@@ -2524,7 +2894,8 @@ function downloadXlsx(bytes, filename) {
         : '<div class="empty"><div class="empty-icon">' + icon('box', 28) + '</div>' +
           '<div class="empty-title">Изделий пока нет</div>' +
           '<div class="empty-text">Соберите изделие из комплектующих. Его можно будет выбрать в счёте, а в счёте — собрать новое изделие из выбранных позиций.</div>' +
-          '<div class="head-actions"><button class="btn primary" data-act="add-product">' + icon('plus') + '<span>Добавить изделие</span></button></div></div>';
+          '<div class="head-actions"><button class="btn primary" data-act="add-product">' + icon('plus') + '<span>Добавить изделие</span></button>' +
+          '<button class="btn" data-act="import-products">' + icon('upload') + '<span>Импорт из Excel</span></button></div></div>';
     } else {
       emptyEl.innerHTML = '';
       body.innerHTML = list.map(function (p) {
