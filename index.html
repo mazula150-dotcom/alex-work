@@ -4770,7 +4770,7 @@ function downloadXlsx(bytes, filename) {
       toast('Браузер не поддерживает безопасную авторизацию', 'error');
       return;
     }
-    const clientId = String(rawClientId || CLOUD_DEFAULT_CLIENT_ID).trim();
+    const clientId = String(rawClientId || cloud.clientId || CLOUD_DEFAULT_CLIENT_ID).trim();
     if (!clientId) {
       toast('Укажите ClientID приложения', 'error');
       return;
@@ -5237,6 +5237,11 @@ function downloadXlsx(bytes, filename) {
       '<button type="button" class="icon-btn" data-close>' + icon('x') + '</button></div>' +
       '<p class="modal-sub">База хранится в файле <b>' + CLOUD_FILE + '</b> в папке приложения на Диске. ' +
       'Проверка и обмен — при открытии, каждые 15 секунд и по кнопке.</p>' +
+      '<label class="field"><span>ClientID приложения Яндекс OAuth</span>' +
+      '<input id="cloud-client-id" autocomplete="off" spellcheck="false" placeholder="Например, 042b499c7658442db35be24f32a1036c" value="' +
+      esc(cloud.clientId || CLOUD_DEFAULT_CLIENT_ID) + '"></label>' +
+      '<div class="hint" style="margin-top:-4px;margin-bottom:12px">Встроенный ClientID уже подставлен. ' +
+      'Можно указать свой — из <b>oauth.yandex.ru</b>. Для смены приложения отключите облако и подключите заново.</div>' +
       (isFile
         ? '<div class="import-error">' + icon('alert', 15) + '<div>Облако работает только на HTTPS-адресе. ' +
           'Разместите файл на хостинге (Netlify, GitHub Pages) и откройте по ссылке — тогда синхронизация заработает и на телефоне.</div></div>'
@@ -5251,7 +5256,7 @@ function downloadXlsx(bytes, filename) {
           '<span>Синхронизировать автоматически (каждые 15 секунд)</span></label>' +
           '<div class="hint" id="cloud-last">' + cloudLastText() + '</div>' +
           '<div class="hint" style="margin-top:10px">Токен хранится в этом браузере. На чужом устройстве отключайте облако.</div>'
-        : '<div class="hint" style="margin-bottom:10px">ClientID уже указан в приложении — вводить его не нужно. ' +
+        : '<div class="hint" style="margin-bottom:10px">Проверьте ClientID выше — по умолчанию подставлен встроенный. ' +
           'Нажмите «Подключить Яндекс Диск» и разрешите доступ.</div>' +
           '<div class="hint">Redirect URI: <code>' + esc(redirectUri || 'https://адрес-приложения/') + '</code></div>' +
           '<div class="data-actions" style="margin-top:12px">' +
@@ -5288,8 +5293,24 @@ function downloadXlsx(bytes, filename) {
 
           const connect = modal.querySelector('#cloud-connect');
           if (connect) connect.addEventListener('click', function () {
-            cloudConnect();
+            const idInput = modal.querySelector('#cloud-client-id');
+            const id = idInput ? idInput.value.trim() : '';
+            if (idInput) {
+              cloud.clientId = id;
+              saveCloud();
+            }
+            cloudConnect(id);
           });
+
+          const clientInput = modal.querySelector('#cloud-client-id');
+          if (clientInput) {
+            const persistClient = function () {
+              cloud.clientId = clientInput.value.trim();
+              saveCloud();
+            };
+            clientInput.addEventListener('change', persistClient);
+            clientInput.addEventListener('blur', persistClient);
+          }
 
           const copy = modal.querySelector('#cloud-copy');
           if (copy) copy.addEventListener('click', async function () {
